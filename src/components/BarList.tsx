@@ -34,7 +34,7 @@ export function BarList({
           </div>
           <div className="relative mt-2 h-3 rounded-full bg-track">
             <div
-              className="h-3 rounded-full bg-work motion-safe:transition-[width] motion-safe:duration-500"
+              className="h-3 origin-left rounded-full bg-work motion-safe:animate-grow motion-safe:transition-[width] motion-safe:duration-500"
               style={{ width: `${(row.value / max) * 100}%` }}
             />
             {row.target !== undefined && (

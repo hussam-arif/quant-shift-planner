@@ -1,7 +1,7 @@
 import type { Level } from "@/components/PlannerProvider";
 
 const arcColors: Record<Level, string> = {
-  short: "stroke-short-lit",
+  short: "stroke-short-lit drop-shadow-[0_0_5px_var(--color-short-lit)]",
   tight: "stroke-tight-lit",
   ok: "stroke-ok-lit",
 };

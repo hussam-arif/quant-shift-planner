@@ -30,7 +30,22 @@ export function CarStage({ shop }: { shop: Shop }) {
   }
 
   return (
-    <svg viewBox="0 0 200 66" className="h-16 w-auto" aria-hidden="true">
+    <svg
+      viewBox="0 0 200 66"
+      className="h-16 w-auto overflow-visible"
+      aria-hidden="true"
+    >
+      {finished && (
+        <>
+          <defs>
+            <linearGradient id="beam">
+              <stop offset="0" stopColor="white" stopOpacity="0.55" />
+              <stop offset="1" stopColor="white" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M190 38L246 28V62L190 42Z" fill="url(#beam)" />
+        </>
+      )}
       {!finished && (
         // The carrier that holds the car until it has wheels.
         <path

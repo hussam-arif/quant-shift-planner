@@ -50,7 +50,7 @@ export function Sidebar() {
 
   return (
     <aside className="z-20 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:p-3 lg:pr-0">
-      <div className="flex items-center justify-between bg-night px-5 py-4 text-white lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:rounded-3xl lg:px-3 lg:py-6">
+      <div className="flex items-center justify-between bg-night px-5 py-4 text-white lg:heat lg:h-full lg:flex-col lg:items-stretch lg:justify-start lg:rounded-3xl lg:px-3 lg:py-6">
         <div className="flex items-center gap-3 lg:px-2">
           <Logo className="size-10" />
           <div>

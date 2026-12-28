@@ -64,7 +64,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <section className="rounded-3xl bg-night px-4 pt-8 pb-6 text-white sm:px-8">
+      <section className="heat rounded-3xl px-4 pt-8 pb-6 text-white sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
             <p className="text-glow">{days[today]}</p>
@@ -80,7 +80,7 @@ export default function DashboardPage() {
         <div className="mt-12">
           <FactoryLine teams={rows} />
         </div>
-        <p className="mt-6 border-t border-night-soft pt-4 text-sm text-mist">
+        <p className="mt-6 border-t border-white/15 pt-4 text-sm text-white/80">
           Each dial has three rings: early outside, late in the middle, night
           inside. A full ring means everyone planned is here. The white tick is
           the minimum. Click a shift to open its attendance sheet.
@@ -94,7 +94,7 @@ export default function DashboardPage() {
               href={task.href}
               className="panel flex h-full items-center gap-4 hover:border-night"
             >
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ember/12 text-ember">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-night text-glow">
                 <Icon name={task.icon} />
               </span>
               <span>

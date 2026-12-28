@@ -38,7 +38,7 @@ export function StaffingBar({
     <div>
       <div className="relative h-3 rounded-full bg-track">
         <div
-          className={`h-3 rounded-full motion-safe:transition-[width] motion-safe:duration-500 ${barColors[level]}`}
+          className={`h-3 origin-left rounded-full motion-safe:animate-grow motion-safe:transition-[width] motion-safe:duration-500 ${barColors[level]}`}
           style={{ width: `${(present / planned) * 100}%` }}
         />
         <div

@@ -48,7 +48,7 @@ export function AbsenceChart() {
             style={{ height: CHART_HEIGHT + 28 }}
           >
             <span className="mb-1 font-semibold">{column.total}</span>
-            <div className="flex w-6 flex-col-reverse gap-0.5">
+            <div className="flex w-6 origin-bottom flex-col-reverse gap-0.5 motion-safe:animate-rise">
               {column.values.map(
                 (value) =>
                   value.count > 0 && (
