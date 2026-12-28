@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AbsenceChart } from "@/components/AbsenceChart";
+import { AssemblyHall } from "@/components/AssemblyHall";
 import { BarList } from "@/components/BarList";
 import { FactoryLine } from "@/components/FactoryLine";
 import { Icon, type IconName } from "@/components/Icon";
@@ -67,7 +68,8 @@ export default function DashboardPage() {
 
   return (
     <>
-      <section className="heat rounded-3xl px-4 pt-8 pb-6 text-white sm:px-8">
+      <section className="heat relative isolate overflow-hidden rounded-3xl px-4 pt-8 pb-6 text-white sm:px-8">
+        <AssemblyHall className="absolute inset-x-0 top-0 -z-10 h-64 w-full text-mist opacity-15 [mask-image:linear-gradient(90deg,transparent_25%,black_70%)]" />
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
             <p className="text-glow">{days[today]}</p>

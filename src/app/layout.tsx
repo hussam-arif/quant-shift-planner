@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Instrument_Sans, Sora } from "next/font/google";
+import { AssemblyHall } from "@/components/AssemblyHall";
 import { PlannerProvider } from "@/components/PlannerProvider";
 import { Sidebar } from "@/components/Sidebar";
 import { company } from "@/config/company";
@@ -28,6 +29,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${instrument.variable} ${sora.variable} antialiased`}
     >
       <body className="font-sans">
+        <AssemblyHall
+          roof
+          className="fixed inset-0 -z-10 h-full w-full text-night opacity-25"
+        />
         <PlannerProvider>
           <div className="lg:flex">
             <Sidebar />
@@ -39,9 +44,3 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 {company.disclaimer}
               </footer>
             </div>
-          </div>
-        </PlannerProvider>
-      </body>
-    </html>
-  );
-}
