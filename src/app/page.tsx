@@ -9,6 +9,7 @@ import { countTeam, getLevel, usePlanner } from "@/components/PlannerProvider";
 import { company } from "@/config/company";
 import { days, shops, teams, today } from "@/data/factory";
 import { weeklyCosts } from "@/lib/costs";
+import { carsPerDay, dayOutput } from "@/lib/productivity";
 import { formatEuros, formatNumber, plural } from "@/lib/format";
 
 export default function DashboardPage() {
@@ -27,6 +28,8 @@ export default function DashboardPage() {
   const totalCost = costs.reduce((sum, center) => sum + center.total, 0);
   const budget = costs.reduce((sum, center) => sum + center.budget, 0);
   const overtime = costs.reduce((sum, center) => sum + center.overtimeHours, 0);
+
+  const output = dayOutput(staff);
 
   // What needs a decision today, with a link to the page where you do it.
   const noCheckIn = rows.reduce((sum, row) => sum + row.open, 0);
@@ -73,8 +76,21 @@ export default function DashboardPage() {
                 ? "Every shift has enough people"
                 : `${short} of ${rows.length} shifts ${short === 1 ? "needs" : "need"} more people`}
             </h1>
+            <p className="mt-3 text-mist">{company.story}</p>
           </div>
-          <p className="max-w-72 text-mist">{company.story}</p>
+          <Link
+            href="/productivity"
+            className="group rounded-2xl bg-night-soft px-6 py-4"
+          >
+            <span className="font-display text-4xl font-semibold tracking-tight text-glow">
+              {formatNumber(output.cars)}
+            </span>
+            <span className="ml-2 text-lg">of {carsPerDay} cars today</span>
+            <span className="mt-1 flex items-center gap-1 text-mist group-hover:text-white">
+              See what slows the line
+              <Icon name="next" className="size-4" />
+            </span>
+          </Link>
         </div>
 
         <div className="mt-12">

@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Pager } from "@/components/Pager";
+import { PageHeader } from "@/components/PageHeader";
 import { PersonLink } from "@/components/PersonLink";
 import { usePlanner } from "@/components/PlannerProvider";
 import { Segmented } from "@/components/Segmented";
 import { days, shops, today, type StaffDocument } from "@/data/factory";
+import { plural } from "@/lib/format";
 
 const ROWS_PER_PAGE = 15;
 
@@ -46,16 +48,21 @@ export default function DocumentsPage() {
 
   return (
     <>
-      <h1 className="title">
-        {missing === 0
-          ? "All documents are here"
-          : `${missing} ${missing === 1 ? "document is" : "documents are"} missing, ${overdue} overdue`}
-      </h1>
-      <p className="mt-2 max-w-prose text-steel">
-        In this demo, a sick note is due three days after the first sick day.
-        The page stores only whether a note arrived, never the reason for the
-        sickness.
-      </p>
+      <PageHeader
+        title={
+          missing === 0
+            ? "All documents are here"
+            : `${plural(missing, "document")} missing`
+        }
+        text="In this demo, a sick note is due three days after the first sick day. The page stores only whether a note arrived, never the reason for the sickness."
+        figures={[
+          { value: String(overdue), label: "overdue" },
+          {
+            value: String(inShop.filter(filters.Received).length),
+            label: "received",
+          },
+        ]}
+      />
 
       <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-4">
         <Segmented

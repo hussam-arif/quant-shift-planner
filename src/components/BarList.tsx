@@ -3,6 +3,7 @@
 export function BarList({
   rows,
   format,
+  max: fixedMax,
 }: {
   rows: {
     name: string;
@@ -10,12 +11,14 @@ export function BarList({
     target?: number;
     note?: string;
     noteColor?: string;
+    color?: string;
   }[];
   format: (value: number) => string;
+  max?: number; // the value of a full bar, if it is not the longest one
 }) {
-  const max = Math.max(
-    ...rows.map((row) => Math.max(row.value, row.target ?? 0)),
-  );
+  const max =
+    fixedMax ??
+    Math.max(...rows.map((row) => Math.max(row.value, row.target ?? 0)));
 
   return (
     <ul className="grid gap-5">
@@ -34,7 +37,7 @@ export function BarList({
           </div>
           <div className="relative mt-2 h-3 rounded-full bg-track">
             <div
-              className="h-3 origin-left rounded-full bg-work motion-safe:animate-grow motion-safe:transition-[width] motion-safe:duration-500"
+              className={`h-3 origin-left rounded-full ${row.color ?? "bg-work"} motion-safe:animate-grow motion-safe:transition-[width] motion-safe:duration-500`}
               style={{ width: `${(row.value / max) * 100}%` }}
             />
             {row.target !== undefined && (

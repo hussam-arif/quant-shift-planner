@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Pager } from "@/components/Pager";
+import { PageHeader } from "@/components/PageHeader";
 import { PersonLink } from "@/components/PersonLink";
 import { usePlanner } from "@/components/PlannerProvider";
 import { Segmented } from "@/components/Segmented";
@@ -108,15 +109,24 @@ export default function TimeOffPage() {
 
   return (
     <>
-      <h1 className="title">
-        {waiting === 0
-          ? "Every vacation request is decided"
-          : `${plural(waiting, "vacation request")} to decide`}
-      </h1>
-      <p className="mt-2 max-w-prose text-steel">
-        For the week of 11 January. Before you approve, you see what it does to
-        the shift.
-      </p>
+      <PageHeader
+        title={
+          waiting === 0
+            ? "Every vacation request is decided"
+            : `${plural(waiting, "vacation request")} to decide`
+        }
+        text="For the week of 11 January. Before you approve, you see what it does to the shift."
+        figures={[
+          { value: String(count("Approved")), label: "approved" },
+          { value: String(count("Declined")), label: "declined" },
+          {
+            value: String(
+              outlook.filter((row) => Math.min(...row.spare) < 0).length,
+            ),
+            label: "shifts too thin that week",
+          },
+        ]}
+      />
 
       <div className="mt-6">
         <Segmented

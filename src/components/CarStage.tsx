@@ -2,9 +2,9 @@ import type { Shop } from "@/data/factory";
 
 // The same invented car at five stages, in the order the factory builds it.
 // Drawn in light lines, because it stands on the dark panel.
-const body =
+export const carBody =
   "M8 47C7 41 9 37 17 35L46 30C61 20 80 13.500 103 13.500C127 13.500 143 20 158 30L183 34.500C191 36 194 40 193 47H179A15 15 0 0 0 149 47H57A15 15 0 0 0 27 47Z";
-const roofGlass =
+export const carGlass =
   "M60 30.500C72 23 86 19 102 19V30.500ZM107 19C122 19.300 134 23 146 30.500H107Z";
 
 export function CarStage({ shop }: { shop: Shop }) {
@@ -55,13 +55,13 @@ export function CarStage({ shop }: { shop: Shop }) {
         />
       )}
       <path
-        d={body}
+        d={carBody}
         className={painted ? "fill-coat" : "fill-none stroke-mist"}
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
       <path
-        d={roofGlass}
+        d={carGlass}
         className={
           finished
             ? "fill-night"

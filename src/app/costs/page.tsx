@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BarList } from "@/components/BarList";
+import { PageHeader } from "@/components/PageHeader";
 import { usePlanner } from "@/components/PlannerProvider";
 import { Segmented } from "@/components/Segmented";
 import { payLevels, people } from "@/data/people";
@@ -59,15 +60,21 @@ export default function CostsPage() {
 
   return (
     <>
-      <h1 className="title max-w-3xl">
-        {formatEuros(total)} for people this {period.toLowerCase()},{" "}
-        {formatEuros(Math.abs(difference))} {difference > 0 ? "over" : "under"}{" "}
-        budget
-      </h1>
-      <p className="mt-2 max-w-prose text-steel">
-        The costs follow the timesheets. Change the hours on the Attendance page
-        and these numbers move.
-      </p>
+      <PageHeader
+        title={`${formatEuros(total)} for people this ${period.toLowerCase()}`}
+        text="The costs follow the timesheets. Change the hours on the Attendance page and these numbers move."
+        figures={[
+          {
+            value: formatEuros(Math.abs(difference)),
+            label: difference > 0 ? "over budget" : "under budget",
+          },
+          { value: formatEuros(sum("overtime") * factor), label: "overtime" },
+          {
+            value: formatEuros(sum("sickPay") * factor),
+            label: "paid while sick",
+          },
+        ]}
+      />
       <div className="mt-6">
         <Segmented
           label="Period"

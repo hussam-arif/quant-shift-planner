@@ -4,12 +4,14 @@ import { useState } from "react";
 import { BarList } from "@/components/BarList";
 import { Icon } from "@/components/Icon";
 import { OrgChart } from "@/components/OrgChart";
+import { PageHeader } from "@/components/PageHeader";
 import { usePlanner } from "@/components/PlannerProvider";
 import { days, statusLabels, today } from "@/data/factory";
 import {
   countBelow,
   HOURS_PER_DAY,
   payLevels,
+  people,
   personById,
   placeOf,
   reportingLine,
@@ -103,34 +105,36 @@ export default function OrganizationPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div>
-          <h1 className="title">Organization</h1>
-          <p className="mt-2 max-w-prose text-steel">
-            Click a box to open the level below. The ring shows how many of the
-            people there are at work today.
-          </p>
-        </div>
-        <form onSubmit={find} className="flex flex-wrap items-center gap-2">
-          <input
-            aria-label="Employee number"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Find Q10102"
-            className="field w-40"
-          />
-          <button className="button button-main">
-            <Icon name="search" className="size-4" />
-            Find
-          </button>
-          <p role="status" className="w-full text-sm">
-            {notFound &&
-              "Nobody has this number. They go from Q10001 to Q11565."}
-          </p>
-        </form>
-      </div>
+      <PageHeader
+        title="Organization"
+        text="Click a box to open the level below. The ring shows how many of the people there are at work today."
+        figures={[
+          { value: formatNumber(people.length), label: "people" },
+          {
+            value: formatNumber(people.filter((p) => p.level >= 4).length),
+            label: "lead a team",
+          },
+          { value: String(payLevels.length), label: "pay levels" },
+        ]}
+      />
+      <form onSubmit={find} className="mt-6 flex flex-wrap items-center gap-2">
+        <input
+          aria-label="Employee number"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Find Q10102"
+          className="field w-40"
+        />
+        <button className="button button-main">
+          <Icon name="search" className="size-4" />
+          Find
+        </button>
+        <p role="status" className="w-full text-sm">
+          {notFound && "Nobody has this number. They go from Q10001 to Q11565."}
+        </p>
+      </form>
 
-      <section className="panel mt-6">
+      <section className="panel mt-4">
         <OrgChart />
       </section>
 

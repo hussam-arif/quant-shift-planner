@@ -10,11 +10,17 @@ import { company } from "@/config/company";
 // The short label is for the bar at the bottom of a phone.
 const pages: { href: string; label: string; short: string; icon: IconName }[] =
   [
-    { href: "/", label: "Dashboard", short: "Dashboard", icon: "dashboard" },
+    { href: "/", label: "Dashboard", short: "Home", icon: "dashboard" },
+    {
+      href: "/productivity",
+      label: "Productivity",
+      short: "Output",
+      icon: "productivity",
+    },
     {
       href: "/attendance",
       label: "Attendance",
-      short: "Attendance",
+      short: "Shifts",
       icon: "attendance",
     },
     {
@@ -26,15 +32,10 @@ const pages: { href: string; label: string; short: string; icon: IconName }[] =
     {
       href: "/documents",
       label: "Documents",
-      short: "Documents",
+      short: "Papers",
       icon: "documents",
     },
-    {
-      href: "/people",
-      label: "Organization",
-      short: "Org chart",
-      icon: "people",
-    },
+    { href: "/people", label: "Organization", short: "People", icon: "people" },
     { href: "/costs", label: "Pay and costs", short: "Costs", icon: "costs" },
   ];
 
@@ -63,7 +64,7 @@ export function Sidebar() {
 
         <nav
           aria-label="Pages"
-          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-night-soft bg-night px-1 pb-[env(safe-area-inset-bottom)] lg:static lg:mt-10 lg:flex lg:flex-col lg:gap-1 lg:border-0 lg:p-0"
+          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-7 border-t border-night-soft bg-night px-1 pb-[env(safe-area-inset-bottom)] lg:static lg:mt-10 lg:flex lg:flex-col lg:gap-1 lg:border-0 lg:p-0"
         >
           {pages.map((page) => {
             const active = pathname === page.href;

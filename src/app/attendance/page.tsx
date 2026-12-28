@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Pager } from "@/components/Pager";
+import { PageHeader } from "@/components/PageHeader";
 import { PersonLink } from "@/components/PersonLink";
 import { countTeam, getLevel, usePlanner } from "@/components/PlannerProvider";
 import { Segmented } from "@/components/Segmented";
@@ -85,11 +86,23 @@ export default function AttendancePage() {
 
   return (
     <>
-      <h1 className="title">Attendance</h1>
-      <p className="mt-2 max-w-prose text-steel">
-        Status shows who is here. Hours is the timesheet of the week, with
-        overtime. Click an employee number to see the person.
-      </p>
+      <PageHeader
+        title="Attendance"
+        text="Status shows who is here. Hours is the timesheet of the week, with overtime. Click an employee number to see the person."
+        figures={(
+          [
+            ["present", "present today"],
+            ["sick", "sick"],
+            ["vacation", "on vacation"],
+            ["open", "not checked in"],
+          ] as const
+        ).map(([status, label]) => ({
+          value: formatNumber(
+            staff.filter((e) => e.week[today] === status).length,
+          ),
+          label,
+        }))}
+      />
 
       <div className="mt-6">
         <Segmented
