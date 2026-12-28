@@ -87,7 +87,7 @@ export default function CostsPage() {
       <div className="mt-6 grid gap-4 xl:grid-cols-2">
         <section className="panel">
           <h2 className="subtitle">Cost centers</h2>
-          <p className="mt-1 text-steel">The dark line is the budget.</p>
+          <p className="mt-1 text-steel">The white line is the budget.</p>
           <div className="mt-6">
             <BarList
               rows={centers.map((center) => {
@@ -248,7 +248,7 @@ export default function CostsPage() {
                   />
                   {middle && (
                     <div
-                      className="absolute -top-0.5 size-4 -translate-x-1/2 rounded-full border-2 border-white bg-night"
+                      className="absolute -top-0.5 size-4 -translate-x-1/2 rounded-full border-2 border-card bg-white"
                       style={{ left: payPosition(middle) }}
                     />
                   )}

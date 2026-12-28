@@ -24,10 +24,10 @@ const statusOf = (tab: Tab) => tab.toLowerCase() as RequestStatus;
 
 const spareColor = (spare: number) =>
   spare < 0
-    ? "bg-short text-white"
+    ? "bg-short text-night"
     : spare <= 2
       ? "bg-tight-lit text-night"
-      : "bg-ok/12 text-ok";
+      : "bg-ok/20 text-ok";
 
 export default function TimeOffPage() {
   const { requests, outlook, decide, addRequest } = usePlanner();
@@ -187,7 +187,7 @@ export default function TimeOffPage() {
                           asked
                             ? isWaiting
                               ? spareColor(spare[index] - 1)
-                              : "bg-away text-white"
+                              : "bg-away text-night"
                             : "bg-pearl font-normal text-steel"
                         }`}
                       >

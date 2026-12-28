@@ -147,7 +147,7 @@ export default function ProductivityPage() {
       <section className="panel mt-4">
         <h2 className="subtitle">Which shop slows the line</h2>
         <p className="mt-1 max-w-prose text-steel">
-          How many cars each shop could build with its people. The dark line is
+          How many cars each shop could build with its people. The white line is
           what the shift really builds: the number of its weakest shop.
         </p>
         <div className="mt-6 grid gap-x-10 gap-y-10 lg:grid-cols-3">

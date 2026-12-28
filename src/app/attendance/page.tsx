@@ -39,10 +39,10 @@ const sheets = ["Status", "Hours"] as const;
 const hourOptions = Array.from({ length: 13 }, (_, index) => 4 + index / 2);
 
 const statusColors: Record<Status, string> = {
-  present: "border-line bg-white text-night",
-  sick: "border-sick/30 bg-sick/12 font-semibold",
-  vacation: "border-away/30 bg-away/12 font-semibold",
-  open: "border-open bg-tight-lit font-semibold",
+  present: "border-line bg-white/5",
+  sick: "border-sick/30 bg-sick/30 font-semibold",
+  vacation: "border-away/30 bg-away/30 font-semibold",
+  open: "border-open bg-tight-lit font-semibold text-night",
 };
 
 const dotColors: Record<Status, string> = {
@@ -249,7 +249,7 @@ export default function AttendancePage() {
                         onChange={(event) =>
                           setHours(employee.id, day, Number(event.target.value))
                         }
-                        className={`h-9 w-full min-w-20 cursor-pointer rounded-full border bg-white px-3 tabular-nums ${
+                        className={`h-9 w-full min-w-20 cursor-pointer rounded-full border bg-white/5 px-3 tabular-nums ${
                           employee.hours[day] > HOURS_PER_DAY
                             ? "border-work font-semibold"
                             : "border-line"

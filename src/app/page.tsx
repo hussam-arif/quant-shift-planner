@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { AbsenceChart } from "@/components/AbsenceChart";
-import { AssemblyHall } from "@/components/AssemblyHall";
 import { BarList } from "@/components/BarList";
 import { FactoryLine } from "@/components/FactoryLine";
 import { Icon, type IconName } from "@/components/Icon";
@@ -68,8 +67,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <section className="heat relative isolate overflow-hidden rounded-3xl px-4 pt-8 pb-6 text-white sm:px-8">
-        <AssemblyHall className="absolute inset-x-0 top-0 -z-10 h-64 w-full text-mist opacity-15 [mask-image:linear-gradient(90deg,transparent_25%,black_70%)]" />
+      <section className="heat rounded-3xl border border-white/10 [--heat-base:linear-gradient(rgb(28_19_38/0.35),rgb(28_19_38/0.88)_45%)] px-4 pt-8 pb-6 text-white sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
             <p className="text-glow">{days[today]}</p>
@@ -110,9 +108,9 @@ export default function DashboardPage() {
           <li key={task.href}>
             <Link
               href={task.href}
-              className="panel flex h-full items-center gap-4 hover:border-night"
+              className="panel flex h-full items-center gap-4 hover:border-mist"
             >
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-night text-glow">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-night-soft text-glow">
                 <Icon name={task.icon} />
               </span>
               <span>

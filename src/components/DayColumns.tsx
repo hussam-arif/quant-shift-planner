@@ -1,4 +1,4 @@
-// One column for each day. The dark line is the plan.
+// One column for each day. The white line is the plan.
 export function DayColumns({
   rows,
   plan,
@@ -12,7 +12,7 @@ export function DayColumns({
   return (
     <div>
       <p className="mt-1 mb-5 text-steel">
-        The dark line is the plan, {format(plan)}.
+        The white line is the plan, {format(plan)}.
       </p>
       <div className="relative flex h-52 items-end justify-between gap-2 border-b border-line">
         {rows.map((row) => (
@@ -21,7 +21,7 @@ export function DayColumns({
             className="flex h-full flex-1 flex-col items-center justify-end"
           >
             <div
-              className="flex w-12 origin-bottom items-end justify-center rounded-t-md bg-work pb-2 text-sm font-semibold text-white motion-safe:animate-rise motion-safe:transition-[height] motion-safe:duration-500"
+              className="flex w-12 origin-bottom items-end justify-center rounded-t-md bg-work pb-2 text-sm font-semibold text-night motion-safe:animate-rise motion-safe:transition-[height] motion-safe:duration-500"
               style={{ height: `${(row.value / max) * 96}%` }}
             >
               {format(row.value)}
@@ -29,7 +29,7 @@ export function DayColumns({
           </div>
         ))}
         <div
-          className="absolute inset-x-0 h-0.5 bg-night"
+          className="absolute inset-x-0 h-0.5 bg-white"
           style={{ bottom: `${(plan / max) * 96}%` }}
         />
       </div>

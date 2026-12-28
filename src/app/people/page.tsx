@@ -141,7 +141,7 @@ export default function OrganizationPage() {
       <section aria-live="polite" className="mt-4 grid gap-4 xl:grid-cols-3">
         <div className="panel">
           <div className="flex items-center gap-4">
-            <span className="grid size-14 place-items-center rounded-full bg-night text-glow">
+            <span className="grid size-14 place-items-center rounded-full bg-night-soft text-glow">
               <Icon name="person" className="size-7" />
             </span>
             <div>
@@ -227,7 +227,7 @@ export default function OrganizationPage() {
                           style={{ width: `${hours * 10}%` }}
                         />
                         <div
-                          className="absolute -top-0.5 h-3 w-0.5 bg-night"
+                          className="absolute -top-0.5 h-3 w-0.5 bg-white"
                           style={{ left: `${HOURS_PER_DAY * 10}%` }}
                         />
                       </div>
@@ -243,7 +243,7 @@ export default function OrganizationPage() {
                 , {formatNumber(overtimeOf(employee.hours))} of them overtime
               </p>
               <p className="text-sm text-steel">
-                The dark line is a normal day of {HOURS_PER_DAY} hours.
+                The white line is a normal day of {HOURS_PER_DAY} hours.
               </p>
             </>
           ) : (

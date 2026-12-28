@@ -29,18 +29,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${instrument.variable} ${sora.variable} antialiased`}
     >
       <body className="font-sans">
-        <AssemblyHall
-          roof
-          className="fixed inset-0 -z-10 h-full w-full text-night opacity-25"
-        />
+        <AssemblyHall className="fixed inset-0 -z-10 h-full w-full " />
         <PlannerProvider>
           <div className="lg:flex">
             <Sidebar />
             <div className="flex min-h-screen min-w-0 flex-1 flex-col px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-8 lg:pb-8">
-              <main className="mx-auto w-full max-w-7xl flex-1">
+              <main className="mx-auto w-full max-w-[110rem] flex-1">
                 {children}
               </main>
-              <footer className="mx-auto mt-14 w-full max-w-7xl text-sm text-steel">
+              <footer className="mx-auto mt-14 w-full max-w-[110rem] text-sm text-steel">
                 {company.disclaimer}
               </footer>
             </div>
+          </div>
+        </PlannerProvider>
+      </body>
+    </html>
+  );
+}

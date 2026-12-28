@@ -62,7 +62,7 @@ export function AbsenceChart() {
                   ),
               )}
             </div>
-            <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 hidden -translate-x-1/2 rounded-lg bg-night px-3 py-2 text-sm whitespace-nowrap text-white group-hover:block group-focus:block">
+            <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 hidden -translate-x-1/2 rounded-lg border border-line bg-night px-3 py-2 text-sm whitespace-nowrap text-white group-hover:block group-focus:block">
               {column.values.map((value) => (
                 <p key={value.status} className="flex justify-between gap-4">
                   {statusLabels[value.status]}

@@ -29,7 +29,7 @@ function PresenceRing({ share, active }: { share: number; active: boolean }) {
         cx="18"
         cy="18"
         r="15"
-        className={`fill-none ${active ? "stroke-night-soft" : "stroke-track"}`}
+        className={`fill-none ${active ? "stroke-white/15" : "stroke-track"}`}
         strokeWidth="4"
       />
       <circle
@@ -71,7 +71,7 @@ function Branches({
         <path
           key={index}
           d={curve(index)}
-          className="fill-none stroke-mist"
+          className="fill-none stroke-steel"
           strokeWidth="1.5"
           vectorEffect="non-scaling-stroke"
         />
@@ -177,8 +177,8 @@ export function OrgChart() {
                               : "max-w-60 px-3 py-3"
                           } ${
                             inLine
-                              ? "border-night bg-night text-white"
-                              : "border-line bg-white hover:border-night"
+                              ? "border-ember bg-night-soft text-white"
+                              : "border-line bg-white/5 hover:border-mist"
                           }`}
                         >
                           <PresenceRing
@@ -230,8 +230,8 @@ export function OrgChart() {
                     aria-current={active ? "true" : undefined}
                     className={`flex cursor-pointer items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-2.5 tabular-nums ${
                       active
-                        ? "border-night bg-night text-white"
-                        : "border-line bg-white hover:border-night"
+                        ? "border-ember bg-night-soft text-white"
+                        : "border-line bg-white/5 hover:border-mist"
                     }`}
                   >
                     <Icon name="person" className="size-4" />

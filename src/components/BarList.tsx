@@ -1,5 +1,5 @@
 // Horizontal bars with a name on the left and a value at the end.
-// With a target, a dark line shows where the bar should end.
+// With a target, a white line shows where the bar should end.
 export function BarList({
   rows,
   format,
@@ -42,7 +42,7 @@ export function BarList({
             />
             {row.target !== undefined && (
               <div
-                className="absolute -top-1 h-5 w-0.5 -translate-x-full bg-night"
+                className="absolute -top-1 h-5 w-0.5 -translate-x-full bg-white"
                 style={{ left: `${(row.target / max) * 100}%` }}
               />
             )}

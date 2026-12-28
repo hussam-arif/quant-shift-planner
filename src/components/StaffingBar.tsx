@@ -22,7 +22,7 @@ export function levelText(level: Level, present: number, minimum: number) {
   return `${present - minimum} spare`;
 }
 
-// The filled part is who is present, the dark line is the minimum.
+// The filled part is who is present, the white line is the minimum.
 export function StaffingBar({
   present,
   planned,
@@ -42,7 +42,7 @@ export function StaffingBar({
           style={{ width: `${(present / planned) * 100}%` }}
         />
         <div
-          className="absolute -top-1 h-5 w-0.5 bg-night"
+          className="absolute -top-1 h-5 w-0.5 bg-white"
           style={{ left: `${(minimum / planned) * 100}%` }}
         />
       </div>

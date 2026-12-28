@@ -2,45 +2,57 @@
 
 /* The colors of the app. Change one here and it changes everywhere. */
 @theme {
-  --color-night: #1c1326; /* menu, dark panel and text: aubergine, almost black */
+  --color-night: #1c1326; /* menu, dark areas, and text on gold: aubergine, almost black */
   --color-night-soft: #33244a; /* a lighter step of it, for active things */
   --color-mist: #c9bdd8; /* quiet text on night */
   --color-ember: #d4a03a; /* gold: our accent */
   --color-glow: #f0d08a; /* a light gold, for text on night */
-  --color-pearl: #f1ecf4; /* calm areas inside the white cards */
-  --color-dusk: #d9d0e3; /* the hall behind the page, at the top */
-  --color-dawn: #f0d9c8; /* and at the bottom, where the heat comes from */
-  --color-line: #ddd5e5; /* thin lines */
-  --color-track: #ebe6f0; /* empty part of a bar */
-  --color-steel: #5a4f68; /* quiet text on light */
+  --color-pearl: #2e2140; /* calm areas inside the cards */
+  --color-card: #21162f; /* the cards on every page */
+  --color-line: #43345a; /* thin lines */
+  --color-track: #3a2c4f; /* empty part of a bar */
+  --color-steel: #b8abc9; /* quiet text on cards */
   --color-coat: #f2622e; /* the paint of the demo car */
 
-  --color-short: #c4203b; /* below the minimum */
-  --color-tight: #8f5600; /* only just enough */
-  --color-ok: #17734f; /* enough people */
+  --color-short: #ff7088; /* below the minimum */
+  --color-tight: #ffc857; /* only just enough */
+  --color-ok: #5bd6a5; /* enough people */
   --color-short-lit: #ff7088; /* the same three on night */
   --color-tight-lit: #ffc857;
   --color-ok-lit: #5bd6a5;
 
-  --color-sick: #c13f7a; /* sick */
-  --color-away: #2b7bc4; /* on vacation */
+  --color-sick: #d95a94; /* sick */
+  --color-away: #4a94dc; /* on vacation */
   --color-open: #c98a00; /* no check-in yet */
-  --color-work: #6f4fc0; /* working time and base pay */
+  --color-work: #8f6fe0; /* working time and base pay */
 
   --animate-draw: draw 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-run: run 7s linear infinite;
   --animate-grow: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
-  --animate-reach: reach 8s ease-in-out infinite alternate;
+  --animate-weld: weld 6s linear infinite;
 
-  /* The robot arms in the background move a little. */
-  @keyframes reach {
-    from {
-      transform: rotate(-3deg);
+  /* The welding sparks in the hall: dark most of the time, then a short flicker. */
+  @keyframes weld {
+    0%,
+    62%,
+    100% {
+      opacity: 0;
     }
-    to {
-      transform: rotate(5deg);
+    64%,
+    70%,
+    76%,
+    82% {
+      opacity: 1;
+    }
+    67%,
+    73%,
+    79% {
+      opacity: 0.35;
+    }
+    88% {
+      opacity: 0;
     }
   }
   /* The arcs of a dial fill up when the page opens. */
@@ -89,15 +101,14 @@
       color-mix(in oklab, var(--color-coat) 36%, transparent),
       transparent
     ),
-    var(--color-night);
+    var(--heat-base, var(--color-night));
 }
 
 /* Shapes we use on many pages. */
 @layer components {
   .panel {
-    @apply rounded-2xl border border-white bg-white/90 p-5 sm:p-6;
-    box-shadow: 0 18px 40px -24px
-      color-mix(in oklab, var(--color-night) 35%, transparent);
+    @apply rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-lg sm:p-6;
+    box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.6);
   }
   .title {
     @apply font-display text-3xl font-semibold tracking-tight text-balance lg:text-4xl;
@@ -106,13 +117,13 @@
     @apply font-display text-xl font-semibold tracking-tight;
   }
   .button {
-    @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-4 font-medium whitespace-nowrap hover:border-night disabled:cursor-default disabled:opacity-40 disabled:hover:border-line;
+    @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white/5 px-4 font-medium whitespace-nowrap hover:border-mist disabled:cursor-default disabled:opacity-40 disabled:hover:border-line;
   }
   .button-main {
-    @apply border-night bg-night text-white hover:bg-night-soft;
+    @apply border-ember bg-ember text-night hover:border-glow hover:bg-glow;
   }
   .field {
-    @apply h-10 rounded-full border border-line bg-white px-4 font-normal placeholder:text-steel hover:border-steel;
+    @apply h-10 rounded-full border border-line bg-night px-4 font-normal placeholder:text-steel hover:border-steel;
   }
 }
 
@@ -120,24 +131,20 @@
 select {
   appearance: none;
   padding-right: 2rem !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665b73' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8abc9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.7rem center;
   background-size: 0.9rem;
 }
 
 tbody tr:hover {
-  background: color-mix(in oklab, var(--color-pearl) 60%, transparent);
+  background: rgb(255 255 255 / 0.04);
 }
 
 body {
-  background: linear-gradient(
-      var(--color-dusk),
-      var(--color-pearl) 55%,
-      var(--color-dawn)
-    )
-    fixed;
-  color: var(--color-night);
+  background: var(--color-night);
+  color: white;
+  color-scheme: dark;
 }
 
 :focus-visible {

@@ -1,5 +1,3 @@
-import { AssemblyHall } from "@/components/AssemblyHall";
-
 // The dark area at the top of every page: a title, one sentence and key figures.
 export function PageHeader({
   title,
@@ -13,8 +11,7 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="heat relative isolate overflow-hidden rounded-3xl px-5 py-7 text-white sm:px-8">
-      <AssemblyHall className="absolute inset-0 -z-10 h-full w-full text-mist opacity-15 [mask-image:linear-gradient(90deg,transparent_25%,black_70%)]" />
+    <header className="heat rounded-3xl border border-white/10 backdrop-blur-lg [--heat-base:rgb(28_19_38/0.75)] px-5 py-7 text-white sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <div>
           <h1 className="title max-w-2xl">{title}</h1>

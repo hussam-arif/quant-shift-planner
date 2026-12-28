@@ -16,7 +16,7 @@ export function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex h-10 rounded-full bg-white/70 p-1 ring-1 ring-line"
+      className="inline-flex h-10 rounded-full bg-night p-1 ring-1 ring-line"
     >
       {options.map((option) => (
         <button
@@ -25,8 +25,8 @@ export function Segmented<T extends string>({
           onClick={() => onChange(option)}
           className={`cursor-pointer rounded-full px-2 text-sm font-medium whitespace-nowrap sm:px-4 sm:text-base ${
             value === option
-              ? "bg-night text-white"
-              : "text-steel hover:text-night"
+              ? "bg-ember text-night"
+              : "text-steel hover:text-white"
           }`}
         >
           {option}
