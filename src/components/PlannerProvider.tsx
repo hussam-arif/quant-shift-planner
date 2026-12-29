@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/components/DataProvider";
 import {
   employees,
@@ -39,37 +39,60 @@ function usePlannerState() {
   const teamsQuery = useQuery(trpc.teams.queryOptions());
   const teams: Team[] = teamsQuery.data ?? startingTeams;
 
+  // What this visitor changed before. Saving happens one by one (same scope),
+  // so an older change can never overwrite a newer one.
+  const savedQuery = useQuery(trpc.changes.queryOptions());
+  const scope = { id: "changes" };
+  const saveAttendance = useMutation(
+    trpc.saveAttendance.mutationOptions({ scope }),
+  );
+  const saveDocument = useMutation(
+    trpc.saveDocument.mutationOptions({ scope }),
+  );
+  const saveRequest = useMutation(trpc.saveRequest.mutationOptions({ scope }));
+  const resetChanges = useMutation(
+    trpc.resetChanges.mutationOptions({ scope }),
+  );
+  const [ignoreSaved, setIgnoreSaved] = useState(false);
+  const saved = ignoreSaved ? undefined : savedQuery.data;
+
   // What the user is looking at.
   const [shop, setShop] = useState<Shop>("Press");
   const [shift, setShift] = useState<Shift>("Early");
   const [personId, setPersonId] = useState("Q09001");
 
-  // What the user has changed.
+  // What the user has changed since the page was opened.
   const [statusEdits, setStatusEdits] = useState<Record<string, Status>>({});
   const [hourEdits, setHourEdits] = useState<Record<string, number>>({});
   const [documentEdits, setDocumentEdits] = useState<Record<string, boolean>>(
     {},
   );
-  const [requests, setRequests] = useState<TimeOffRequest[]>(firstRequests);
+  const [requestEdits, setRequestEdits] = useState<TimeOffRequest[]>([]);
 
   // The staff list with the user's changes on top, and the hours of each day.
-  const staff = useMemo<StaffWithHours[]>(
-    () =>
-      employees.map((employee) => {
-        const overtime = personById.get(employee.id)?.overtime ?? [];
-        const week = employee.week.map(
-          (status, day) => statusEdits[`${employee.id}-${day}`] ?? status,
-        );
-        const hours = week.map((status, day) =>
-          status === "present"
-            ? (hourEdits[`${employee.id}-${day}`] ??
-              HOURS_PER_DAY + (overtime[day] ?? 0))
-            : 0,
-        );
-        return { ...employee, week, hours };
-      }),
-    [statusEdits, hourEdits],
-  );
+  // Like COALESCE(new change, saved change, original).
+  const staff = useMemo<StaffWithHours[]>(() => {
+    const before = new Map(
+      saved?.attendance.map((row) => [`${row.employeeId}-${row.day}`, row]),
+    );
+    return employees.map((employee) => {
+      const overtime = personById.get(employee.id)?.overtime ?? [];
+      const week = employee.week.map(
+        (status, day) =>
+          statusEdits[`${employee.id}-${day}`] ??
+          before.get(`${employee.id}-${day}`)?.status ??
+          status,
+      );
+      const hours = week.map((status, day) =>
+        status === "present"
+          ? (hourEdits[`${employee.id}-${day}`] ??
+            before.get(`${employee.id}-${day}`)?.hours ??
+            HOURS_PER_DAY + (overtime[day] ?? 0))
+          : 0,
+      );
+      return { ...employee, week, hours };
+    });
+  }, [statusEdits, hourEdits, saved]);
 
   // Every sick person needs a sick note, so this list follows the attendance.
   const documents = useMemo<StaffDocument[]>(() => {
@@ -82,13 +105,37 @@ function usePlannerState() {
         dueDay: employee.week.indexOf("sick") + SICK_NOTE_DAYS,
         received: sickNotesReceived.has(employee.id),
       }));
+    const before = new Map(
+      saved?.documents.map((row) => [row.documentId, row.received]),
+    );
     return [...sickNotes, ...trainingDocuments]
       .map((document) => ({
         ...document,
-        received: documentEdits[document.id] ?? document.received,
+        received:
+          documentEdits[document.id] ??
+          before.get(document.id) ??
+          document.received,
       }))
       .sort((a, b) => a.dueDay - b.dueDay);
-  }, [staff, documentEdits]);
+  }, [staff, documentEdits, saved]);
+
+  // The vacation requests: added ones first, then the original ones.
+  const requests = useMemo<TimeOffRequest[]>(() => {
+    const latest = new Map(
+      [...(saved?.requests ?? []), ...requestEdits].map((r) => [r.id, r]),
+    );
+    const original = new Set(firstRequests.map((request) => request.id));
+    const added = [...latest.values()].filter((r) => !original.has(r.id));
+    return [
+      ...added.reverse(),
+      ...firstRequests.map((request) => latest.get(request.id) ?? request),
+    ];
+  }, [requestEdits, saved]);
+
+  function changeRequest(request: TimeOffRequest) {
+    setRequestEdits((old) => [...old, request]);
+    saveRequest.mutate(request);
+  }
 
   // For each shift and each day in January: how many people we expect above the minimum.
   const outlook = useMemo(
@@ -126,44 +173,54 @@ function usePlannerState() {
     personId,
     setPersonId,
     teams,
-    databaseFailed: teamsQuery.isError,
+    databaseFailed: teamsQuery.isError || savedQuery.isError,
+    savingFailed: [
+      saveAttendance,
+      saveDocument,
+      saveRequest,
+      resetChanges,
+    ].some((mutation) => mutation.isError),
     staff,
     documents,
     requests,
     outlook,
     changed:
+      Object.values(saved ?? {}).some((rows) => rows.length > 0) ||
       Object.keys(statusEdits).length > 0 ||
       Object.keys(hourEdits).length > 0 ||
       Object.keys(documentEdits).length > 0 ||
-      requests !== firstRequests,
-    setStatus: (employeeId: string, day: number, status: Status) =>
-      setStatusEdits((old) => ({ ...old, [`${employeeId}-${day}`]: status })),
-    setHours: (employeeId: string, day: number, hours: number) =>
-      setHourEdits((old) => ({ ...old, [`${employeeId}-${day}`]: hours })),
-    setReceived: (documentId: string, received: boolean) =>
-      setDocumentEdits((old) => ({ ...old, [documentId]: received })),
-    decide: (requestId: string, status: RequestStatus) =>
-      setRequests((old) =>
-        old.map((request) =>
-          request.id === requestId ? { ...request, status } : request,
-        ),
-      ),
+      requestEdits.length > 0,
+    setStatus: (employeeId: string, day: number, status: Status) => {
+      setStatusEdits((old) => ({ ...old, [`${employeeId}-${day}`]: status }));
+      saveAttendance.mutate({ employeeId, day, status });
+    },
+    setHours: (employeeId: string, day: number, hours: number) => {
+      setHourEdits((old) => ({ ...old, [`${employeeId}-${day}`]: hours }));
+      saveAttendance.mutate({ employeeId, day, hours });
+    },
+    setReceived: (documentId: string, received: boolean) => {
+      setDocumentEdits((old) => ({ ...old, [documentId]: received }));
+      saveDocument.mutate({ documentId, received });
+    },
+    decide: (requestId: string, status: RequestStatus) => {
+      const request = requests.find((r) => r.id === requestId);
+      if (request) changeRequest({ ...request, status });
+    },
     addRequest: (employeeId: string, from: number, to: number) =>
-      setRequests((old) => [
-        {
-          id: `request-${employeeId}-${from}-new-${old.length}`,
-          employeeId,
-          from,
-          to,
-          status: "waiting",
-        },
-        ...old,
-      ]),
+      changeRequest({
+        id: `request-${employeeId}-${from}-new-${requests.length}`,
+        employeeId,
+        from,
+        to,
+        status: "waiting",
+      }),
     reset: () => {
       setStatusEdits({});
       setHourEdits({});
       setDocumentEdits({});
-      setRequests(firstRequests);
+      setRequestEdits([]);
+      setIgnoreSaved(true);
+      resetChanges.mutate();
     },
   };
 }

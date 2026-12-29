@@ -17,8 +17,41 @@ model Team {
   planned Int
   minimum Int
 
-  // YOUR PART: add the unique rule below this line.
-
   @@unique([shop, shift])
+}
 
+// What a visitor changed in the attendance: one row for each person and day.
+model AttendanceChange {
+  id         Int     @id @default(autoincrement())
+  visitor    String
+  employeeId String
+  day        Int
+  status     String?
+  hours      Float?
+
+  @@unique([visitor, employeeId, day])
+}
+
+// Documents a visitor marked as received or missing.
+model DocumentChange {
+  id         Int     @id @default(autoincrement())
+  visitor    String
+  documentId String
+  received   Boolean
+
+  @@unique([visitor, documentId])
+}
+
+// Vacation requests a visitor decided or added. The days are positions
+// in the planned week: 0 is Monday, 4 is Friday.
+model RequestChange {
+  id         Int    @id @default(autoincrement())
+  visitor    String
+  requestId  String
+  employeeId String
+  firstDay   Int
+  lastDay    Int
+  status     String
+
+  @@unique([visitor, requestId])
 }

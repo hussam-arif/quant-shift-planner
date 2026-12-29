@@ -183,7 +183,7 @@ export default function TimeOffPage() {
                     return (
                       <span
                         key={day}
-                        className={`grid h-9 flex-1 place-items-center rounded-lg text-sm font-semibold tabular-nums ${
+                        className={`grid h-9 min-w-fit flex-1 place-items-center whitespace-nowrap rounded-lg text-sm font-semibold tabular-nums ${
                           asked
                             ? isWaiting
                               ? spareColor(spare[index] - 1)

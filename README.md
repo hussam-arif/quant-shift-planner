@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quant Shift Planner
 
-## Getting Started
+A staffing app for a car factory. It shows which shifts are short of people today, what that does to the number of cars built, and what the week costs.
 
-First, run the development server:
+**Live demo:** https://quant-shift-planner.vercel.app/ (no login needed)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Dashboard with the staffing of five shops and three shifts](docs/dashboard.png)
+
+Quant AI Motors is an invented company for this demo, not connected to any real company or brand. All data is made up. There are no real people in it, only employee numbers.
+
+## What it does
+
+| Page | The question it answers |
+|---|---|
+| Dashboard | Which shifts are below their minimum today, and what needs a decision? |
+| Productivity | How many cars can we build with the people we have, and which shop slows the line? |
+| Attendance | Who is present, sick or on vacation, and how many hours did they work? |
+| Time off | What happens to the shift if I approve this vacation? |
+| Documents | Which sick notes and training papers are missing or late? |
+| Organization | Who reports to whom? |
+| Pay and costs | What does the week cost for each cost center? |
+
+You can change things. Set someone to sick, and the staffing, the cars, the missing documents and the costs all follow. Each visitor sees only their own changes, and "Undo all my changes" removes them.
+
+![Productivity page with the shop that slows the line](docs/productivity.png)
+
+## How the numbers work
+
+- Every car goes through all five shops, so a shift builds only as many cars as its weakest shop allows.
+- A shift is short when fewer people are present than its minimum.
+- Labor cost is the yearly pay divided by 52, plus shift premiums, overtime and the employer share. Every assumption is listed on the page and can be challenged.
+- Pay is shown for groups only, never for one person. Sickness is stored as a status, never with a reason.
+
+**What is simplified:** there is no stock of half finished cars between the shops, and everyone in a shop counts the same. The demo covers one week. There is no login, so this shows the idea and is not ready for real employee data.
+
+## How it is built
+
+- **Next.js, React and TypeScript** for the pages
+- **tRPC** as the typed contract between the pages and the server, checked with Zod
+- **Prisma and PostgreSQL** (Neon) for the shifts and the changes of each visitor
+- **Tailwind CSS** for the design, **Vercel** for hosting
+
+The invented employees and the original attendance are generated in `src/data`. The database holds the minimum staffing and what visitors change. A page combines both, like `COALESCE(change, original)` in SQL.
+
+| Look here | For |
+|---|---|
+| `prisma/schema.prisma` | the tables |
+| `src/server/router.ts` | everything a page may ask or save |
+| `src/lib/productivity.ts` | cars, efficiency and suggested moves |
+| `src/lib/costs.ts` | the cost rules |
+
+![Vacation requests with their effect on the shift](docs/time-off.png)
+
+## Run it yourself
+
+You need Node 24 and a PostgreSQL database. Create a file called `.env` with two lines:
+
+```
+DATABASE_URL="postgresql://..."
+DIRECT_URL="postgresql://..."
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then run:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npx prisma migrate deploy
+npx prisma generate
+npx tsx prisma/seed.ts
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Who made it
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by Mohammad Hussamuddin Arif, a data analyst in Berlin, together with Claude Code.
