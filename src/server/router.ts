@@ -1,7 +1,6 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
-  days,
   employees,
   statusLabels,
   type Shift,
@@ -9,11 +8,7 @@ import {
   type Status,
   type Team,
 } from "@/data/factory";
-import {
-  requestDays,
-  type RequestStatus,
-  type TimeOffRequest,
-} from "@/data/timeOff";
+import { type RequestStatus, type TimeOffRequest } from "@/data/timeOff";
 import { db } from "@/lib/db";
 
 // What the server knows about each question: which visitor is asking.
@@ -31,23 +26,21 @@ const forVisitor = t.procedure.use(({ ctx, next }) => {
   return next({ ctx: { visitor: visitor.data } });
 });
 
+// The database has real dates, the pages use texts like "2026-12-29".
+const toDate = (text: string) => new Date(text);
+const toText = (value: Date) => value.toISOString().slice(0, 10);
+
 const employeeIds = new Set(employees.map((employee) => employee.id));
 
 // What a page may send when it saves a change. Everything else is refused.
 const employeeId = z.string().refine((id) => employeeIds.has(id));
 const documentId = z.string().max(60);
-const requestDay = z
-  .int()
-  .min(0)
-  .max(requestDays.length - 1);
+const date = z.iso.date();
 const requestStatuses: RequestStatus[] = ["waiting", "approved", "declined"];
 
 const attendanceInput = z.object({
   employeeId,
-  day: z
-    .int()
-    .min(0)
-    .max(days.length - 1),
+  date,
   status: z.enum(Object.keys(statusLabels) as Status[]).optional(),
   hours: z.number().min(0).max(24).optional(),
 });
@@ -56,8 +49,8 @@ const requestInput = z
   .object({
     id: z.string().max(60),
     employeeId,
-    from: requestDay,
-    to: requestDay,
+    from: date,
+    to: date,
     status: z.enum(requestStatuses),
   })
   .refine((request) => request.from <= request.to);
@@ -85,9 +78,9 @@ export const appRouter = t.router({
       db.requestChange.findMany({ where, orderBy: { id: "asc" } }),
     ]);
     return {
-      attendance: attendance.map(({ employeeId, day, status, hours }) => ({
+      attendance: attendance.map(({ employeeId, date, status, hours }) => ({
         employeeId,
-        day,
+        date: toText(date),
         status: status as Status | null,
         hours,
       })),
@@ -98,21 +91,22 @@ export const appRouter = t.router({
       requests: requests.map((row): TimeOffRequest => ({
         id: row.requestId,
         employeeId: row.employeeId,
-        from: row.firstDay,
-        to: row.lastDay,
+        from: toText(row.firstDay),
+        to: toText(row.lastDay),
         status: row.status as RequestStatus,
       })),
     };
   }),
 
-  // INSERT ... ON CONFLICT (visitor, "employeeId", day) DO UPDATE ...
+  // INSERT ... ON CONFLICT (visitor, "employeeId", date) DO UPDATE ...
   saveAttendance: forVisitor
     .input(attendanceInput)
     .mutation(async ({ ctx, input }) => {
-      const { employeeId, day, status, hours } = input;
-      const key = { visitor: ctx.visitor, employeeId, day };
+      const { employeeId, status, hours } = input;
+      const date = toDate(input.date);
+      const key = { visitor: ctx.visitor, employeeId, date };
       await db.attendanceChange.upsert({
-        where: { visitor_employeeId_day: key },
+        where: { visitor_employeeId_date: key },
         create: { ...key, status, hours },
         update: { status, hours },
       });
@@ -137,7 +131,13 @@ export const appRouter = t.router({
       const key = { visitor: ctx.visitor, requestId: id };
       await db.requestChange.upsert({
         where: { visitor_requestId: key },
-        create: { ...key, employeeId, firstDay: from, lastDay: to, status },
+        create: {
+          ...key,
+          employeeId,
+          firstDay: toDate(from),
+          lastDay: toDate(to),
+          status,
+        },
         update: { status },
       });
     }),

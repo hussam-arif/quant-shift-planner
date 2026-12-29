@@ -7,7 +7,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { PersonLink } from "@/components/PersonLink";
 import { usePlanner } from "@/components/PlannerProvider";
 import { Segmented } from "@/components/Segmented";
-import { days, shops, today, type StaffDocument } from "@/data/factory";
+import { shops, today, type StaffDocument } from "@/data/factory";
+import { dayText, moveWorkdays } from "@/lib/calendar";
 import { plural } from "@/lib/format";
 
 const ROWS_PER_PAGE = 15;
@@ -21,13 +22,13 @@ const filters = {
 };
 type Filter = keyof typeof filters;
 
-function dueText(dueDay: number) {
-  if (dueDay === today) return "Today";
-  return days[dueDay] ?? "Next week";
-}
-
 export default function DocumentsPage() {
-  const { documents, setReceived } = usePlanner();
+  const { documents, setReceived, calendar } = usePlanner();
+  // Day 4 is today, day 5 the next working day.
+  const dueText = (dueDay: number) =>
+    dueDay === today
+      ? "Today"
+      : dayText(moveWorkdays(calendar.today, dueDay - today));
   const [filter, setFilter] = useState<Filter>("Missing");
   const [shop, setShop] = useState("All shops");
   const [page, setPage] = useState(0);
@@ -54,7 +55,7 @@ export default function DocumentsPage() {
             ? "All documents are here"
             : `${plural(missing, "document")} missing`
         }
-        text="In this demo, a sick note is due three days after the first sick day. The page stores only whether a note arrived, never the reason for the sickness."
+        text="In this demo, a sick note is due three working days after the first sick day. The page stores only whether a note arrived, never the reason for the sickness."
         figures={[
           { value: String(overdue), label: "overdue" },
           {

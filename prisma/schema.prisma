@@ -22,14 +22,14 @@ model Team {
 
 // What a visitor changed in the attendance: one row for each person and day.
 model AttendanceChange {
-  id         Int     @id @default(autoincrement())
+  id         Int      @id @default(autoincrement())
   visitor    String
   employeeId String
-  day        Int
+  date       DateTime @db.Date
   status     String?
   hours      Float?
 
-  @@unique([visitor, employeeId, day])
+  @@unique([visitor, employeeId, date])
 }
 
 // Documents a visitor marked as received or missing.
@@ -42,15 +42,14 @@ model DocumentChange {
   @@unique([visitor, documentId])
 }
 
-// Vacation requests a visitor decided or added. The days are positions
-// in the planned week: 0 is Monday, 4 is Friday.
+// Vacation requests a visitor decided or added.
 model RequestChange {
-  id         Int    @id @default(autoincrement())
+  id         Int      @id @default(autoincrement())
   visitor    String
   requestId  String
   employeeId String
-  firstDay   Int
-  lastDay    Int
+  firstDay   DateTime @db.Date
+  lastDay    DateTime @db.Date
   status     String
 
   @@unique([visitor, requestId])

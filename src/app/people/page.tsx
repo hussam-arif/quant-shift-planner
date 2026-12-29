@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { OrgChart } from "@/components/OrgChart";
 import { PageHeader } from "@/components/PageHeader";
 import { usePlanner } from "@/components/PlannerProvider";
-import { days, statusLabels, today } from "@/data/factory";
+import { statusLabels, today } from "@/data/factory";
 import {
   countBelow,
   HOURS_PER_DAY,
@@ -17,7 +17,8 @@ import {
   reportingLine,
   VACATION_DAYS,
 } from "@/data/people";
-import { requestLength } from "@/data/timeOff";
+import { vacationUsed } from "@/data/timeOff";
+import { dayText } from "@/lib/calendar";
 import { costCenterOf, overtimeOf } from "@/lib/costs";
 import { formatEuros, formatNumber, plural } from "@/lib/format";
 
@@ -55,7 +56,8 @@ function VacationBar({
 }
 
 export default function OrganizationPage() {
-  const { personId, setPersonId, staff, documents, requests } = usePlanner();
+  const { personId, setPersonId, staff, documents, requests, calendar } =
+    usePlanner();
   const [search, setSearch] = useState("");
   const [notFound, setNotFound] = useState(false);
 
@@ -74,9 +76,7 @@ export default function OrganizationPage() {
   const missing = documents.filter(
     (d) => d.employee.id === personId && !d.received,
   );
-  const approvedDays = requests
-    .filter((r) => r.employeeId === personId && r.status === "approved")
-    .reduce((sum, r) => sum + requestLength(r), 0);
+  const year = Number(calendar.today.slice(0, 4));
 
   function find(event: React.FormEvent) {
     event.preventDefault();
@@ -192,29 +192,32 @@ export default function OrganizationPage() {
 
           <h2 className="subtitle mt-8">Vacation</h2>
           <div className="mt-4 grid gap-5">
-            <VacationBar year={2026} used={person.vacationTaken} word="taken" />
             <VacationBar
-              year={2027}
-              used={Math.min(
-                VACATION_DAYS,
-                person.vacationBooked + approvedDays,
-              )}
+              year={year}
+              used={vacationUsed(person, year, calendar.today, requests)}
+              word="taken or booked"
+            />
+            <VacationBar
+              year={year + 1}
+              used={vacationUsed(person, year + 1, calendar.today, requests)}
               word="booked"
             />
           </div>
         </div>
 
         <div className="panel">
-          <h2 className="subtitle">{employee ? "This week" : "Today"}</h2>
+          <h2 className="subtitle">
+            {employee ? "Last five working days" : "Today"}
+          </h2>
           {employee ? (
             <>
               <ul className="mt-4 grid gap-4">
-                {days.map((day, index) => {
+                {calendar.days.map((date, index) => {
                   const hours = employee.hours[index];
                   return (
-                    <li key={day}>
+                    <li key={date}>
                       <p className="flex justify-between">
-                        <span>{day}</span>
+                        <span>{dayText(date)}</span>
                         <span className="tabular-nums">
                           {hours > 0
                             ? `${formatNumber(hours)} h`

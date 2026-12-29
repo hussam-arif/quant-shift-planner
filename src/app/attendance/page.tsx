@@ -5,10 +5,10 @@ import { Pager } from "@/components/Pager";
 import { PageHeader } from "@/components/PageHeader";
 import { PersonLink } from "@/components/PersonLink";
 import { countTeam, getLevel, usePlanner } from "@/components/PlannerProvider";
+import { Icon } from "@/components/Icon";
 import { Segmented } from "@/components/Segmented";
 import { StaffingBar } from "@/components/StaffingBar";
 import {
-  days,
   shifts,
   shops,
   statusLabels,
@@ -18,6 +18,7 @@ import {
   type Status,
 } from "@/data/factory";
 import { HOURS_PER_DAY } from "@/data/people";
+import { dayText, rangeText, WORKDAYS } from "@/lib/calendar";
 import { overtimeOf } from "@/lib/costs";
 import { formatNumber } from "@/lib/format";
 
@@ -27,7 +28,7 @@ const ROWS_PER_PAGE = 15;
 const views = {
   Everyone: () => true,
   "No check-in today": (employee: Employee) => employee.week[today] === "open",
-  "Away this week": (employee: Employee) =>
+  "Away in these days": (employee: Employee) =>
     employee.week.some((status) => status !== "present"),
 };
 type View = keyof typeof views;
@@ -36,6 +37,9 @@ const sheets = ["Status", "Hours"] as const;
 
 // 4, 4.5, 5 and so on up to 10, the longest working day we allow.
 const hourOptions = Array.from({ length: 13 }, (_, index) => 4 + index / 2);
+
+// For days that come, there are only two choices.
+const planLabels = { present: "Planned", vacation: "Vacation" };
 
 const statusColors: Record<Status, string> = {
   present: "border-line bg-white/5",
@@ -52,12 +56,45 @@ const dotColors: Record<Status, string> = {
 };
 
 export default function AttendancePage() {
-  const { staff, teams, shop, setShop, shift, setShift, setStatus, setHours } =
-    usePlanner();
-  const [sheet, setSheet] = useState<(typeof sheets)[number]>("Status");
+  const {
+    staff,
+    teams,
+    calendar,
+    shop,
+    setShop,
+    shift,
+    setShift,
+    block,
+    setBlock,
+    plannedStatus,
+    expectOn,
+    setStatus,
+    setHours,
+  } = usePlanner();
+  const [chosenSheet, setSheet] = useState<(typeof sheets)[number]>("Status");
   const [search, setSearch] = useState("");
   const [view, setView] = useState<View>("Everyone");
   const [page, setPage] = useState(0);
+
+  // Five working days at a time. Block 0 is the past up to today, then comes
+  // the future. There are no hours yet for days that come.
+  const isFuture = block > 0;
+  const sheet = isFuture ? "Status" : chosenSheet;
+  const dates = isFuture
+    ? calendar.later.slice((block - 1) * WORKDAYS, block * WORKDAYS)
+    : calendar.days;
+  const lastBlock = Math.ceil(calendar.later.length / WORKDAYS);
+  const goTo = (next: number) => {
+    setBlock(next);
+    setPage(0);
+    if (view === "No check-in today") setView("Everyone");
+  };
+  // The future day with the fewest people, like ORDER BY present LIMIT 1.
+  const thinnest = isFuture
+    ? dates
+        .map((date) => expectOn(shop, shift, date))
+        .reduce((a, b) => (b.present < a.present ? b : a))
+    : null;
 
   const team = teams.find((t) => t.shop === shop && t.shift === shift)!;
   const count = countTeam(staff, team);
@@ -69,13 +106,21 @@ export default function AttendancePage() {
   const withOvertime = overtimes.filter((hours) => hours > 0).length;
 
   // Like a WHERE clause: only the rows that match all filters.
-  const rows = staff.filter(
-    (employee) =>
-      employee.shop === shop &&
-      employee.shift === shift &&
-      employee.id.toLowerCase().includes(search.trim().toLowerCase()) &&
-      views[view](employee),
-  );
+  const rows = staff
+    .filter((employee) => employee.shop === shop && employee.shift === shift)
+    .map((employee) =>
+      isFuture
+        ? {
+            ...employee,
+            week: dates.map((date) => plannedStatus(employee.id, date)),
+          }
+        : employee,
+    )
+    .filter(
+      (employee) =>
+        employee.id.toLowerCase().includes(search.trim().toLowerCase()) &&
+        views[view](employee),
+    );
   const pageCount = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
   const currentPage = Math.min(page, pageCount - 1);
   const visible = rows.slice(
@@ -87,7 +132,7 @@ export default function AttendancePage() {
     <>
       <PageHeader
         title="Attendance"
-        text="Status shows who is here. Hours is the timesheet of the week, with overtime. Click an employee number to see the person."
+        text="Who was here, who is here today, and who is planned for the next weeks. Click an employee number to see the person."
         figures={(
           [
             ["present", "present today"],
@@ -103,13 +148,46 @@ export default function AttendancePage() {
         }))}
       />
 
-      <div className="mt-6">
-        <Segmented
-          label="Sheet"
-          options={sheets}
-          value={sheet}
-          onChange={setSheet}
-        />
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="flex items-center gap-2">
+          <button
+            disabled={block === 0}
+            onClick={() => goTo(block - 1)}
+            aria-label="Five days earlier"
+            className="button"
+          >
+            <Icon name="back" className="size-4" />
+          </button>
+          <p className="min-w-52 text-center font-medium" aria-live="polite">
+            {rangeText(dates)}
+            <span className="block text-sm font-normal text-steel">
+              {isFuture
+                ? `Plan, ${block === 1 ? "next five days" : `page ${block} of ${lastBlock}`}`
+                : "Last five working days"}
+            </span>
+          </p>
+          <button
+            disabled={block === lastBlock}
+            onClick={() => goTo(block + 1)}
+            aria-label="Five days later"
+            className="button"
+          >
+            <Icon name="next" className="size-4" />
+          </button>
+          {isFuture && (
+            <button onClick={() => goTo(0)} className="button">
+              Back to today
+            </button>
+          )}
+        </div>
+        {!isFuture && (
+          <Segmented
+            label="Sheet"
+            options={sheets}
+            value={sheet}
+            onChange={setSheet}
+          />
+        )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4">
@@ -159,9 +237,11 @@ export default function AttendancePage() {
             }}
             className="field mt-1 block "
           >
-            {Object.keys(views).map((name) => (
-              <option key={name}>{name}</option>
-            ))}
+            {Object.keys(views)
+              .filter((name) => !isFuture || name !== "No check-in today")
+              .map((name) => (
+                <option key={name}>{name}</option>
+              ))}
           </select>
         </label>
       </div>
@@ -171,11 +251,32 @@ export default function AttendancePage() {
           <span className="font-display text-4xl font-semibold">
             {formatNumber(shiftOvertime)}
           </span>{" "}
-          overtime hours in this shift this week, from {withOvertime} of{" "}
+          overtime hours in this shift in five days, from {withOvertime} of{" "}
           {team.planned} people. A normal day has {HOURS_PER_DAY} hours.
         </p>
       )}
-      {sheet === "Status" && (
+      {thinnest && (
+        <div className="panel mt-6 grid items-center gap-x-10 gap-y-3 sm:grid-cols-[auto_1fr]">
+          <p>
+            <span className="font-display text-4xl font-semibold tabular-nums">
+              {thinnest.present}
+            </span>{" "}
+            of {team.planned} expected on {dayText(thinnest.date)}, minimum{" "}
+            {team.minimum}
+            <span className="block text-sm text-steel">
+              The thinnest of these days: {thinnest.vacation} on vacation, and
+              we expect {thinnest.sick} sick.
+            </span>
+          </p>
+          <StaffingBar
+            present={thinnest.present}
+            planned={team.planned}
+            minimum={team.minimum}
+            level={getLevel(thinnest.present, team.minimum)}
+          />
+        </div>
+      )}
+      {sheet === "Status" && !isFuture && (
         <div className="panel mt-6 grid items-center gap-x-10 gap-y-3 sm:grid-cols-[auto_1fr]">
           <p>
             <span className="font-display text-4xl font-semibold tabular-nums">
@@ -197,9 +298,11 @@ export default function AttendancePage() {
           <thead>
             <tr className="border-b border-line text-steel">
               <th className="py-2 pr-4 font-medium">Employee</th>
-              {days.map((day, index) => (
-                <th key={day} className="px-1 font-medium whitespace-nowrap">
-                  {index === today ? `Today, ${day}` : day}
+              {dates.map((date) => (
+                <th key={date} className="px-1 font-medium whitespace-nowrap">
+                  {date === calendar.today
+                    ? `${calendar.closed ? "Last day" : "Today"}, ${dayText(date)}`
+                    : dayText(date)}
                 </th>
               ))}
               {sheet === "Hours" && (
@@ -220,18 +323,20 @@ export default function AttendancePage() {
                   <td key={day} className="px-1 py-1.5">
                     {sheet === "Status" ? (
                       <select
-                        aria-label={`${employee.id}, ${days[day]}`}
+                        aria-label={`${employee.id}, ${dayText(dates[day])}`}
                         value={status}
                         onChange={(event) =>
                           setStatus(
                             employee.id,
-                            day,
+                            dates[day],
                             event.target.value as Status,
                           )
                         }
                         className={`h-9 w-full min-w-30 cursor-pointer rounded-full border px-3 ${statusColors[status]}`}
                       >
-                        {Object.entries(statusLabels).map(([value, label]) => (
+                        {Object.entries(
+                          isFuture ? planLabels : statusLabels,
+                        ).map(([value, label]) => (
                           <option
                             key={value}
                             value={value}
@@ -243,10 +348,14 @@ export default function AttendancePage() {
                       </select>
                     ) : status === "present" ? (
                       <select
-                        aria-label={`Hours of ${employee.id}, ${days[day]}`}
+                        aria-label={`Hours of ${employee.id}, ${dayText(dates[day])}`}
                         value={employee.hours[day]}
                         onChange={(event) =>
-                          setHours(employee.id, day, Number(event.target.value))
+                          setHours(
+                            employee.id,
+                            dates[day],
+                            Number(event.target.value),
+                          )
                         }
                         className={`h-9 w-full min-w-20 cursor-pointer rounded-full border bg-white/5 px-3 tabular-nums ${
                           employee.hours[day] > HOURS_PER_DAY

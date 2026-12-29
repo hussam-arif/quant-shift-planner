@@ -18,7 +18,7 @@ const textColors: Record<Level, string> = {
 // The heart of the dashboard: the car grows from shop to shop,
 // and each shop has a dial with its three shifts.
 export function FactoryLine({ teams }: { teams: TeamToday[] }) {
-  const { setShop, setShift } = usePlanner();
+  const { setShop, setShift, setBlock } = usePlanner();
   const [hovered, setHovered] = useState<string | null>(null);
 
   return (
@@ -60,6 +60,7 @@ export function FactoryLine({ teams }: { teams: TeamToday[] }) {
                     onClick={() => {
                       setShop(row.shop);
                       setShift(row.shift);
+                      setBlock(0);
                     }}
                     onMouseEnter={() => setHovered(shop + row.shift)}
                     onMouseLeave={() => setHovered(null)}

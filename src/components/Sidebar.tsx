@@ -18,6 +18,12 @@ const pages: { href: string; label: string; short: string; icon: IconName }[] =
       icon: "productivity",
     },
     {
+      href: "/outlook",
+      label: "Outlook",
+      short: "Outlook",
+      icon: "outlook",
+    },
+    {
       href: "/attendance",
       label: "Attendance",
       short: "Shifts",
@@ -64,7 +70,7 @@ export function Sidebar() {
 
         <nav
           aria-label="Pages"
-          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-7 border-t border-night-soft bg-night px-1 pb-[env(safe-area-inset-bottom)] lg:static lg:mt-10 lg:flex lg:flex-col lg:gap-1 lg:border-0 lg:p-0"
+          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-8 border-t border-night-soft bg-night px-1 pb-[env(safe-area-inset-bottom)] lg:static lg:mt-10 lg:flex lg:flex-col lg:gap-1 lg:border-0 lg:p-0"
         >
           {pages.map((page) => {
             const active = pathname === page.href;

@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { usePlanner } from "@/components/PlannerProvider";
 import { Segmented } from "@/components/Segmented";
 import { payLevels, people } from "@/data/people";
+import { rangeText } from "@/lib/calendar";
 import { costRules, weeklyCosts } from "@/lib/costs";
 import { formatEuros, formatNumber } from "@/lib/format";
 
@@ -39,7 +40,7 @@ function median(values: number[]) {
 const percent = (value: number) => `${formatNumber(value * 100)}%`;
 
 export default function CostsPage() {
-  const { staff } = usePlanner();
+  const { staff, calendar } = usePlanner();
   const [period, setPeriod] = useState<(typeof periods)[number]>("Week");
   const factor = period === "Week" ? 1 : WEEKS_PER_MONTH;
 
@@ -61,8 +62,8 @@ export default function CostsPage() {
   return (
     <>
       <PageHeader
-        title={`${formatEuros(total)} for people this ${period.toLowerCase()}`}
-        text="The costs follow the timesheets. Change the hours on the Attendance page and these numbers move."
+        title={`${formatEuros(total)} for people in ${period === "Week" ? "five days" : "a month"}`}
+        text={`${period === "Week" ? `The working days from ${rangeText(calendar.days)}.` : `At the speed of the last five working days, ${rangeText(calendar.days)}.`} The costs follow the timesheets. Change the hours on the Attendance page and these numbers move.`}
         figures={[
           {
             value: formatEuros(Math.abs(difference)),

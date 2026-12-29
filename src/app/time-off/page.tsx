@@ -7,14 +7,22 @@ import { PageHeader } from "@/components/PageHeader";
 import { PersonLink } from "@/components/PersonLink";
 import { usePlanner } from "@/components/PlannerProvider";
 import { Segmented } from "@/components/Segmented";
+import { spareColor, spareText } from "@/components/spareColor";
 import { personById, placeOf, VACATION_DAYS } from "@/data/people";
 import {
   periodText,
-  requestDays,
+  vacationUsed,
   requestLength,
   type RequestStatus,
   type TimeOffRequest,
 } from "@/data/timeOff";
+import {
+  dayText,
+  longDate,
+  mondayOf,
+  weekdayName,
+  workdaysOfWeek,
+} from "@/lib/calendar";
 import { plural } from "@/lib/format";
 
 const tabs = ["Waiting", "Approved", "Declined"] as const;
@@ -22,20 +30,19 @@ type Tab = (typeof tabs)[number];
 const ROWS_PER_PAGE = 6;
 const statusOf = (tab: Tab) => tab.toLowerCase() as RequestStatus;
 
-const spareColor = (spare: number) =>
-  spare < 0
-    ? "bg-short text-night"
-    : spare <= 2
-      ? "bg-tight-lit text-night"
-      : "bg-ok/20 text-ok";
-
 export default function TimeOffPage() {
-  const { requests, outlook, decide, addRequest } = usePlanner();
+  const { requests, outlook, calendar, decide, addRequest } = usePlanner();
   const [tab, setTab] = useState<Tab>("Waiting");
   const [page, setPage] = useState(0);
   const [number, setNumber] = useState("");
-  const [from, setFrom] = useState(0);
-  const [to, setTo] = useState(4);
+  // The week we look at below, and the days in the form. Null means not chosen yet.
+  const [chosenWeek, setWeek] = useState<string | null>(null);
+  const [chosenFrom, setFrom] = useState<string | null>(null);
+  const [chosenTo, setTo] = useState<string | null>(null);
+  const week = chosenWeek ?? calendar.requestWeek;
+  const weekDays = workdaysOfWeek(week);
+  const from = chosenFrom ?? weekDays[0];
+  const to = chosenTo ?? weekDays[weekDays.length - 1];
   const [message, setMessage] = useState("");
 
   const count = (name: Tab) =>
@@ -49,33 +56,24 @@ export default function TimeOffPage() {
   );
   const waiting = count("Waiting");
 
-  // Spare people for each day in the shift of this request, before we say yes.
+  // Spare people for each day in the week of this request, before we say yes.
+  // Empty when that week has already started.
   function spareOf(request: TimeOffRequest) {
     const person = personById.get(request.employeeId);
+    const index = calendar.weeks.indexOf(mondayOf(request.from));
     return (
       outlook.find(
         ({ team }) =>
           team.shop === person?.shop && team.shift === person?.shift,
-      )?.spare ?? []
+      )?.weeks[index] ?? []
     );
   }
 
-  // The day with the fewest spare people if we say yes to this request.
-  function worstDay(request: TimeOffRequest) {
-    const asked = spareOf(request).slice(request.from, request.to + 1);
-    return { spare: Math.min(...asked) - 1 };
-  }
-
-  // Days left in 2027 after everything that is already booked or approved.
-  function daysLeft(employeeId: string) {
-    const approved = requests
-      .filter((r) => r.employeeId === employeeId && r.status === "approved")
-      .reduce((sum, r) => sum + requestLength(r), 0);
-    return (
-      VACATION_DAYS -
-      (personById.get(employeeId)?.vacationBooked ?? 0) -
-      approved
-    );
+  // Days left in the year of the request, after everything booked or approved.
+  function daysLeft(request: TimeOffRequest) {
+    const person = personById.get(request.employeeId)!;
+    const year = Number(request.from.slice(0, 4));
+    return VACATION_DAYS - vacationUsed(person, year, calendar.today, requests);
   }
 
   function sendRequest(event: React.FormEvent) {
@@ -115,13 +113,14 @@ export default function TimeOffPage() {
             ? "Every vacation request is decided"
             : `${plural(waiting, "vacation request")} to decide`
         }
-        text="For the week of 11 January. Before you approve, you see what it does to the shift."
+        text={`Most are for the week of ${longDate(calendar.requestWeek)}. Before you approve, you see what it does to the shift.`}
         figures={[
           { value: String(count("Approved")), label: "approved" },
           { value: String(count("Declined")), label: "declined" },
           {
             value: String(
-              outlook.filter((row) => Math.min(...row.spare) < 0).length,
+              outlook.filter((row) => row.weeks[1].some((day) => day.spare < 0))
+                .length,
             ),
             label: "shifts too thin that week",
           },
@@ -149,15 +148,19 @@ export default function TimeOffPage() {
         {visible.map((request) => {
           const person = personById.get(request.employeeId)!;
           const length = requestLength(request);
-          const left = daysLeft(request.employeeId);
-          const worst = worstDay(request);
+          const left = daysLeft(request);
           const spare = spareOf(request);
+          // The day with the fewest spare people if we say yes.
+          const asked = spare.filter(
+            (day) => request.from <= day.date && day.date <= request.to,
+          );
+          const worst = Math.min(...asked.map((day) => day.spare)) - 1;
           const isWaiting = request.status === "waiting";
           const tooFewDays = length > left;
           return (
             <li
               key={request.id}
-              className="panel grid items-center gap-x-8 gap-y-4 lg:grid-cols-[1.1fr_1.5fr_1.2fr_auto]"
+              className="panel grid items-center gap-x-8 gap-y-4 md:grid-cols-2 xl:grid-cols-[1.1fr_1.5fr_1.2fr_auto]"
             >
               <div className="flex items-center gap-4">
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-track text-steel">
@@ -178,21 +181,22 @@ export default function TimeOffPage() {
                   {periodText(request)}, {plural(length, "day")}
                 </p>
                 <div className="mt-2 flex gap-1.5" aria-hidden="true">
-                  {requestDays.map((day, index) => {
-                    const asked = request.from <= index && index <= request.to;
+                  {workdaysOfWeek(mondayOf(request.from)).map((date) => {
+                    const isAsked = request.from <= date && date <= request.to;
+                    const after = spare.find((day) => day.date === date);
                     return (
                       <span
-                        key={day}
+                        key={date}
                         className={`grid h-9 min-w-fit flex-1 place-items-center whitespace-nowrap rounded-lg text-sm font-semibold tabular-nums ${
-                          asked
-                            ? isWaiting
-                              ? spareColor(spare[index] - 1)
+                          isAsked
+                            ? isWaiting && after
+                              ? spareColor(after.spare - 1)
                               : "bg-away text-night"
                             : "bg-pearl font-normal text-steel"
                         }`}
                       >
-                        {day.slice(0, 3)}
-                        {asked && isWaiting && ` ${spare[index] - 1}`}
+                        {weekdayName(date)}
+                        {isAsked && isWaiting && after && ` ${after.spare - 1}`}
                       </span>
                     );
                   })}
@@ -200,20 +204,23 @@ export default function TimeOffPage() {
               </div>
 
               <div>
-                {isWaiting && (
+                {isWaiting && asked.length === 0 && (
+                  <p className="text-steel">This week has already started.</p>
+                )}
+                {isWaiting && asked.length > 0 && (
                   <>
                     <p
                       className={`font-semibold ${
-                        worst.spare < 0
+                        worst < 0
                           ? "text-short"
-                          : worst.spare <= 2
+                          : worst <= 2
                             ? "text-tight"
                             : "text-ok"
                       }`}
                     >
-                      {worst.spare < 0
-                        ? `Shift would be ${-worst.spare} below minimum`
-                        : `Shift keeps ${worst.spare} spare`}
+                      {worst < 0
+                        ? `Shift would be ${-worst} below minimum`
+                        : `Shift keeps ${worst} spare`}
                     </p>
                     <p
                       className={`text-sm ${tooFewDays ? "font-semibold text-short" : "text-steel"}`}
@@ -284,6 +291,24 @@ export default function TimeOffPage() {
               className="field mt-1 block w-36 "
             />
           </label>
+          <label className="font-medium">
+            Week of
+            <select
+              value={week}
+              onChange={(event) => {
+                setWeek(event.target.value);
+                setFrom(null);
+                setTo(null);
+              }}
+              className="field mt-1 block"
+            >
+              {calendar.weeks.map((monday) => (
+                <option key={monday} value={monday}>
+                  {longDate(monday)}
+                </option>
+              ))}
+            </select>
+          </label>
           {(
             [
               ["First day", from, setFrom],
@@ -294,12 +319,12 @@ export default function TimeOffPage() {
               {label}
               <select
                 value={value}
-                onChange={(event) => change(Number(event.target.value))}
+                onChange={(event) => change(event.target.value)}
                 className="field mt-1 block "
               >
-                {requestDays.map((day, index) => (
-                  <option key={day} value={index}>
-                    {day}
+                {weekDays.map((date) => (
+                  <option key={date} value={date}>
+                    {dayText(date)}
                   </option>
                 ))}
               </select>
@@ -316,28 +341,30 @@ export default function TimeOffPage() {
       </section>
 
       <section className="panel mt-4">
-        <h2 className="subtitle">Spare people per shift, week of 11 January</h2>
+        <h2 className="subtitle">
+          Spare people per shift, week of {longDate(week)}
+        </h2>
         <p className="mt-1 max-w-prose text-steel">
-          How many people we expect above the minimum. We assume as many sick
-          people as today. The numbers change when you approve a request.
+          How many people we expect above the minimum. The numbers change when
+          you approve a request. Choose another week in the form above.
         </p>
         <div className="relative mt-4 overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-line text-steel">
                 <th className="py-2 pr-4 text-left font-medium">Shift</th>
-                {requestDays.map((day) => (
+                {weekDays.map((date) => (
                   <th
-                    key={day}
+                    key={date}
                     className="px-1 text-center font-medium whitespace-nowrap"
                   >
-                    {day}
+                    {dayText(date)}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {outlook.map(({ team, spare }) => (
+              {outlook.map(({ team, weeks }) => (
                 <tr
                   key={team.shop + team.shift}
                   className={
@@ -347,15 +374,17 @@ export default function TimeOffPage() {
                   <td className="py-1 pr-4 whitespace-nowrap">
                     {team.shop}, {team.shift}
                   </td>
-                  {spare.map((value, day) => (
-                    <td key={requestDays[day]} className="p-0.5">
-                      <span
-                        className={`block rounded-lg py-2 text-center font-semibold tabular-nums ${spareColor(value)}`}
-                      >
-                        {value < 0 ? `${-value} too few` : value}
-                      </span>
-                    </td>
-                  ))}
+                  {weeks[calendar.weeks.indexOf(week)]?.map(
+                    ({ date, spare }) => (
+                      <td key={date} className="p-0.5">
+                        <span
+                          className={`block rounded-lg py-2 text-center font-semibold tabular-nums ${spareColor(spare)}`}
+                        >
+                          {spareText(spare)}
+                        </span>
+                      </td>
+                    ),
+                  )}
                 </tr>
               ))}
             </tbody>

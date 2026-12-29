@@ -1,7 +1,8 @@
 "use client";
 
 import { usePlanner } from "@/components/PlannerProvider";
-import { days, statusLabels } from "@/data/factory";
+import { statusLabels } from "@/data/factory";
+import { dayText } from "@/lib/calendar";
 
 const parts = [
   { status: "sick", color: "bg-sick" },
@@ -13,16 +14,16 @@ const CHART_HEIGHT = 180;
 
 // One column for each day, split by the reason people are not here.
 export function AbsenceChart() {
-  const { staff } = usePlanner();
+  const { staff, calendar } = usePlanner();
 
-  const columns = days.map((day, index) => {
+  const columns = calendar.days.map((date, index) => {
     const values = parts.map((part) => ({
       ...part,
       count: staff.filter((employee) => employee.week[index] === part.status)
         .length,
     }));
     return {
-      day,
+      day: dayText(date),
       values,
       total: values.reduce((sum, value) => sum + value.count, 0),
     };

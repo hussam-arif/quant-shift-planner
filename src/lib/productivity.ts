@@ -1,5 +1,4 @@
 import {
-  days,
   shifts,
   shops,
   today,
@@ -139,7 +138,6 @@ export function dayOutput(
   const needed = add(all.map((row) => row.needed));
 
   return {
-    day: days[day],
     shifts: result,
     cars,
     worked,

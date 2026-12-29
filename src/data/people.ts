@@ -40,9 +40,9 @@ export type Person = {
   shift: Shift | null; // shop managers have no shift
   managerId: string | null;
   salary: number;
-  vacationTaken: number; // days in 2026
-  vacationBooked: number; // days already planned for 2027
-  overtime: number[]; // extra hours for each day of the week
+  vacationTaken: number; // days in a full year
+  vacationBooked: number; // days people book before the year starts
+  overtime: number[]; // extra hours for each of the five days
 };
 
 const random = createRandom(77);

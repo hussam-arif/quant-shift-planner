@@ -8,7 +8,8 @@ import { Icon } from "@/components/Icon";
 import { PageHeader } from "@/components/PageHeader";
 import { usePlanner } from "@/components/PlannerProvider";
 import { Segmented } from "@/components/Segmented";
-import { days, today } from "@/data/factory";
+import { today } from "@/data/factory";
+import { dayWithoutMonth } from "@/lib/calendar";
 import { HOURS_PER_DAY } from "@/data/people";
 import { weeklyCosts } from "@/lib/costs";
 import { formatEuros, formatNumber, plural } from "@/lib/format";
@@ -17,7 +18,7 @@ import { carsPerDay, dayOutput } from "@/lib/productivity";
 const views = ["As it is", "With people moved"] as const;
 
 export default function ProductivityPage() {
-  const { staff, teams } = usePlanner();
+  const { staff, teams, calendar } = usePlanner();
   const [view, setView] = useState<(typeof views)[number]>("As it is");
   const plannedHoursPerCar =
     (teams.reduce((sum, team) => sum + team.minimum, 0) * HOURS_PER_DAY) /
@@ -30,7 +31,7 @@ export default function ProductivityPage() {
   const gain = withMoves.cars - asItIs.cars;
 
   // The four days before today, and today as chosen above.
-  const week = days.map((_, day) =>
+  const week = calendar.days.map((_, day) =>
     day === today ? now : dayOutput(staff, teams, day),
   );
   const weekCars = week.reduce((sum, day) => sum + day.cars, 0);
@@ -58,7 +59,7 @@ export default function ProductivityPage() {
     {
       value: formatEuros(weekCost / weekCars),
       name: "Labor cost per car",
-      note: `This week, with ${formatNumber(weekCars)} cars built.`,
+      note: `Last five working days, with ${formatNumber(weekCars)} cars built.`,
     },
   ];
 
@@ -183,7 +184,10 @@ export default function ProductivityPage() {
         <section className="panel">
           <h2 className="subtitle">Cars built each day</h2>
           <DayColumns
-            rows={week.map((day) => ({ day: day.day, value: day.cars }))}
+            rows={week.map((day, index) => ({
+              day: dayWithoutMonth(calendar.days[index]),
+              value: day.cars,
+            }))}
             plan={carsPerDay}
             format={formatNumber}
           />
@@ -191,7 +195,10 @@ export default function ProductivityPage() {
         <section className="panel">
           <h2 className="subtitle">Working hours per car</h2>
           <DayColumns
-            rows={week.map((day) => ({ day: day.day, value: day.hoursPerCar }))}
+            rows={week.map((day, index) => ({
+              day: dayWithoutMonth(calendar.days[index]),
+              value: day.hoursPerCar,
+            }))}
             plan={plannedHoursPerCar}
             format={formatNumber}
           />

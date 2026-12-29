@@ -36,7 +36,7 @@ export function DayColumns({
       <div className="mt-2 flex justify-between gap-2 text-center text-sm text-steel">
         {rows.map((row) => (
           <span key={row.day} className="flex-1">
-            {row.day.replace(" Dec", "")}
+            {row.day}
           </span>
         ))}
       </div>

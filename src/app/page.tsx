@@ -7,13 +7,14 @@ import { FactoryLine } from "@/components/FactoryLine";
 import { Icon, type IconName } from "@/components/Icon";
 import { countTeam, getLevel, usePlanner } from "@/components/PlannerProvider";
 import { company } from "@/config/company";
-import { days, shops, today } from "@/data/factory";
+import { shops, today } from "@/data/factory";
+import { dayText, longDate } from "@/lib/calendar";
 import { weeklyCosts } from "@/lib/costs";
 import { carsPerDay, dayOutput } from "@/lib/productivity";
 import { formatEuros, formatNumber, plural } from "@/lib/format";
 
 export default function DashboardPage() {
-  const { staff, teams, documents, requests } = usePlanner();
+  const { staff, teams, documents, requests, calendar, outlook } = usePlanner();
 
   // One row for each team, with today's numbers added.
   const rows = teams.map((team) => {
@@ -61,16 +62,32 @@ export default function DashboardPage() {
         href: "/costs",
         icon: "costs",
         value: formatEuros(Math.abs(totalCost - budget)),
-        text: `${totalCost > budget ? "over" : "under"} budget this week`,
+        text: `${totalCost > budget ? "over" : "under"} budget in five days`,
       },
     ];
+
+  // The next weeks: which shifts will be short, and which one comes first.
+  const shortLater = outlook.filter((row) =>
+    row.weeks.some((days) => days.some((day) => day.spare < 0)),
+  );
+  const shortDays = shortLater
+    .flatMap((row) =>
+      row.weeks.flat().map((day) => ({ ...day, team: row.team })),
+    )
+    .filter((day) => day.spare < 0)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.spare - b.spare);
+  const first = shortDays[0];
 
   return (
     <>
       <section className="heat rounded-3xl border border-white/10 [--heat-base:linear-gradient(rgb(23_18_31/0.6),rgb(23_18_31/0.94)_40%)] px-4 pt-8 pb-6 text-white sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <div>
-            <p className="text-glow">{days[today]}</p>
+            <p className="text-glow">
+              {calendar.closed
+                ? `The factory is closed today. Last working day: ${dayText(calendar.today)}`
+                : `Today, ${dayText(calendar.today)}`}
+            </p>
             <h1 className="mt-1 max-w-2xl font-display text-3xl font-semibold tracking-tight text-balance lg:text-5xl">
               {short === 0
                 ? "Every shift has enough people"
@@ -124,16 +141,39 @@ export default function DashboardPage() {
         ))}
       </ul>
 
+      <Link
+        href="/outlook"
+        className="panel mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 hover:border-mist"
+      >
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-night-soft text-glow">
+          <Icon name="outlook" />
+        </span>
+        <span className="flex-1">
+          <span className="block font-display text-xl font-semibold tracking-tight">
+            {first
+              ? `${plural(shortLater.length, "shift")} will be short in the next ${calendar.weeks.length} weeks`
+              : `Enough people for the next ${calendar.weeks.length} weeks`}
+          </span>
+          {first && (
+            <span className="text-steel">
+              It starts on {longDate(first.date)}: {first.team.shop},{" "}
+              {first.team.shift}, {-first.spare} too few.
+            </span>
+          )}
+        </span>
+        <Icon name="next" className="size-5" />
+      </Link>
+
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <section className="panel">
-          <h2 className="subtitle">Not at work this week</h2>
+          <h2 className="subtitle">Not at work, last five working days</h2>
           <div className="mt-4">
             <AbsenceChart />
           </div>
         </section>
         <section className="panel">
           <h2 className="subtitle">
-            {plural(overtime, "overtime hour")} this week
+            {plural(overtime, "overtime hour")} in five working days
           </h2>
           <div className="mt-6">
             <BarList
@@ -159,7 +199,7 @@ export default function DashboardPage() {
                 <th className="px-3 font-medium">Sick</th>
                 <th className="px-3 font-medium">Vacation</th>
                 <th className="px-3 font-medium">No check-in</th>
-                <th className="pl-3 font-medium">Cost this week</th>
+                <th className="pl-3 font-medium">Cost, five days</th>
               </tr>
             </thead>
             <tbody>

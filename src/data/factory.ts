@@ -1,3 +1,4 @@
+import { WORKDAYS } from "@/lib/calendar";
 import { createRandom } from "@/lib/random";
 
 // Invented data only. Step by step, this moves into the PostgreSQL database.
@@ -22,15 +23,9 @@ export const statusLabels: Record<Status, string> = {
   open: "No check-in",
 };
 
-// The demo always shows the same week, so every visitor sees the same numbers.
-export const days = [
-  "Mon 14 Dec",
-  "Tue 15 Dec",
-  "Wed 16 Dec",
-  "Thu 17 Dec",
-  "Fri 18 Dec",
-];
-export const today = days.length - 1;
+// Every person has a status for the last five working days. The last one is
+// today. The real dates come from src/lib/calendar.ts.
+export const today = WORKDAYS - 1;
 
 // One row for each shop and shift: how many people are planned
 // and how many we need at least. The app reads these from the database.
@@ -88,7 +83,7 @@ export type Employee = {
   id: string;
   shop: Shop;
   shift: Shift;
-  week: Status[]; // one status for each day
+  week: Status[]; // one status for each of the last five working days
 };
 
 export type DocumentKind = "Sick note" | "Safety training" | "Forklift licence";
@@ -97,17 +92,19 @@ export type StaffDocument = {
   id: string;
   employee: Employee;
   kind: DocumentKind;
-  dueDay: number; // position in the week, 0 is Monday. 5 or more is next week.
+  dueDay: number; // position in the five days: 4 is today, 5 the next working day
   received: boolean;
 };
 
 const random = createRandom(2026);
 
+const week = [0, 1, 2, 3, 4];
+
 function createWeek(sickRate: number): Status[] {
-  if (random() < 0.07) return days.map(() => "vacation");
+  if (random() < 0.07) return week.map(() => "vacation");
 
   let sick = random() < sickRate;
-  return days.map((_, day) => {
+  return week.map((day) => {
     // A sick person mostly stays sick the next day.
     sick = sick ? random() < 0.8 : random() < sickRate / 2;
     if (sick) return "sick";
