@@ -2,10 +2,10 @@ import {
   days,
   shifts,
   shops,
-  teams,
   today,
   type Shift,
   type Shop,
+  type Team,
 } from "@/data/factory";
 import { HOURS_PER_DAY, people } from "@/data/people";
 import { costRules, type StaffWithHours } from "@/lib/costs";
@@ -30,7 +30,12 @@ export type Move = { from: Shop; to: Shop; shift: Shift; people: number };
 const strength = (row: ShopToday) => row.present / row.minimum;
 
 // People and hours of each shop in one shift on one day.
-function shopsOf(staff: StaffWithHours[], shift: Shift, day: number) {
+function shopsOf(
+  staff: StaffWithHours[],
+  teams: Team[],
+  shift: Shift,
+  day: number,
+) {
   return shops.map((shop) => {
     const here = staff.filter(
       (e) => e.shop === shop && e.shift === shift && e.week[day] === "present",
@@ -75,11 +80,12 @@ function hourlyCost(shift: Shift, factor: number) {
 
 export function dayOutput(
   staff: StaffWithHours[],
+  teams: Team[],
   day = today,
   withMoves = false,
 ) {
   const result = shifts.map((shift) => {
-    const before = shopsOf(staff, shift, day);
+    const before = shopsOf(staff, teams, shift, day);
     const moves = suggestMoves(before, shift);
     const change = (shop: Shop) =>
       moves.reduce(

@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/components/DataProvider";
 import {
   employees,
   sickNotesReceived,
-  teams,
+  teams as startingTeams,
   today,
   trainingDocuments,
   type Employee,
@@ -31,6 +33,12 @@ import type { StaffWithHours } from "@/lib/costs";
 const SICK_NOTE_DAYS = 3;
 
 function usePlannerState() {
+  // The shifts come from the database. Until the answer is here, and if the
+  // database does not answer, we show the starting numbers.
+  const trpc = useTRPC();
+  const teamsQuery = useQuery(trpc.teams.queryOptions());
+  const teams: Team[] = teamsQuery.data ?? startingTeams;
+
   // What the user is looking at.
   const [shop, setShop] = useState<Shop>("Press");
   const [shift, setShift] = useState<Shift>("Early");
@@ -107,7 +115,7 @@ function usePlannerState() {
         });
         return { team, spare };
       }),
-    [staff, requests],
+    [staff, requests, teams],
   );
 
   return {
@@ -117,6 +125,8 @@ function usePlannerState() {
     setShift,
     personId,
     setPersonId,
+    teams,
+    databaseFailed: teamsQuery.isError,
     staff,
     documents,
     requests,

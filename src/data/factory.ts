@@ -1,6 +1,6 @@
 import { createRandom } from "@/lib/random";
 
-// Invented data only. In step 2 this file is replaced by a PostgreSQL database.
+// Invented data only. Step by step, this moves into the PostgreSQL database.
 
 export const shops = [
   "Press",
@@ -32,17 +32,17 @@ export const days = [
 ];
 export const today = days.length - 1;
 
-// One row for each shop and shift: how many people are planned,
-// how many we need at least, and how often people are sick there.
+// One row for each shop and shift: how many people are planned
+// and how many we need at least. The app reads these from the database.
 export type Team = {
   shop: Shop;
   shift: Shift;
   planned: number;
   minimum: number;
-  sickRate: number;
 };
 
-export const teams: Team[] = [
+// The starting numbers. The sick rate is only used to invent the people below.
+export const teams: (Team & { sickRate: number })[] = [
   { shop: "Press", shift: "Early", planned: 90, minimum: 74, sickRate: 0.03 },
   { shop: "Press", shift: "Late", planned: 85, minimum: 70, sickRate: 0.03 },
   { shop: "Press", shift: "Night", planned: 60, minimum: 48, sickRate: 0.04 },

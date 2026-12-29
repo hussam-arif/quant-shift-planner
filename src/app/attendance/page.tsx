@@ -12,7 +12,6 @@ import {
   shifts,
   shops,
   statusLabels,
-  teams,
   today,
   type Employee,
   type Shop,
@@ -53,7 +52,7 @@ const dotColors: Record<Status, string> = {
 };
 
 export default function AttendancePage() {
-  const { staff, shop, setShop, shift, setShift, setStatus, setHours } =
+  const { staff, teams, shop, setShop, shift, setShift, setStatus, setHours } =
     usePlanner();
   const [sheet, setSheet] = useState<(typeof sheets)[number]>("Status");
   const [search, setSearch] = useState("");

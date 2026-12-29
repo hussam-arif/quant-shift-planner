@@ -7,13 +7,13 @@ import { FactoryLine } from "@/components/FactoryLine";
 import { Icon, type IconName } from "@/components/Icon";
 import { countTeam, getLevel, usePlanner } from "@/components/PlannerProvider";
 import { company } from "@/config/company";
-import { days, shops, teams, today } from "@/data/factory";
+import { days, shops, today } from "@/data/factory";
 import { weeklyCosts } from "@/lib/costs";
 import { carsPerDay, dayOutput } from "@/lib/productivity";
 import { formatEuros, formatNumber, plural } from "@/lib/format";
 
 export default function DashboardPage() {
-  const { staff, documents, requests } = usePlanner();
+  const { staff, teams, documents, requests } = usePlanner();
 
   // One row for each team, with today's numbers added.
   const rows = teams.map((team) => {
@@ -29,7 +29,7 @@ export default function DashboardPage() {
   const budget = costs.reduce((sum, center) => sum + center.budget, 0);
   const overtime = costs.reduce((sum, center) => sum + center.overtimeHours, 0);
 
-  const output = dayOutput(staff);
+  const output = dayOutput(staff, teams);
 
   // What needs a decision today, with a link to the page where you do it.
   const noCheckIn = rows.reduce((sum, row) => sum + row.open, 0);

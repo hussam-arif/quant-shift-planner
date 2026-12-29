@@ -8,7 +8,7 @@ import { Icon } from "@/components/Icon";
 import { PageHeader } from "@/components/PageHeader";
 import { usePlanner } from "@/components/PlannerProvider";
 import { Segmented } from "@/components/Segmented";
-import { days, teams, today } from "@/data/factory";
+import { days, today } from "@/data/factory";
 import { HOURS_PER_DAY } from "@/data/people";
 import { weeklyCosts } from "@/lib/costs";
 import { formatEuros, formatNumber, plural } from "@/lib/format";
@@ -16,23 +16,22 @@ import { carsPerDay, dayOutput } from "@/lib/productivity";
 
 const views = ["As it is", "With people moved"] as const;
 
-const plannedHoursPerCar =
-  (teams.reduce((sum, team) => sum + team.minimum, 0) * HOURS_PER_DAY) /
-  carsPerDay;
-
 export default function ProductivityPage() {
-  const { staff } = usePlanner();
+  const { staff, teams } = usePlanner();
   const [view, setView] = useState<(typeof views)[number]>("As it is");
+  const plannedHoursPerCar =
+    (teams.reduce((sum, team) => sum + team.minimum, 0) * HOURS_PER_DAY) /
+    carsPerDay;
   const moved = view === "With people moved";
 
-  const asItIs = dayOutput(staff);
-  const withMoves = dayOutput(staff, today, true);
+  const asItIs = dayOutput(staff, teams);
+  const withMoves = dayOutput(staff, teams, today, true);
   const now = moved ? withMoves : asItIs;
   const gain = withMoves.cars - asItIs.cars;
 
   // The four days before today, and today as chosen above.
   const week = days.map((_, day) =>
-    day === today ? now : dayOutput(staff, day),
+    day === today ? now : dayOutput(staff, teams, day),
   );
   const weekCars = week.reduce((sum, day) => sum + day.cars, 0);
   const weekCost = weeklyCosts(staff).reduce((sum, c) => sum + c.total, 0);
