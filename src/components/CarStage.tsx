@@ -15,7 +15,12 @@ export function CarStage({ shop }: { shop: Shop }) {
   if (shop === "Press") {
     // Flat sheets of metal, not a car yet.
     return (
-      <svg viewBox="0 0 200 66" className="h-16 w-auto" aria-hidden="true">
+      <svg
+        viewBox="0 0 200 66"
+        preserveAspectRatio="xMidYMax meet"
+        className="h-16 w-full max-w-48"
+        aria-hidden="true"
+      >
         <g
           className="fill-night stroke-mist"
           strokeWidth="1.5"
@@ -32,7 +37,8 @@ export function CarStage({ shop }: { shop: Shop }) {
   return (
     <svg
       viewBox="0 0 200 66"
-      className="h-16 w-auto overflow-visible"
+      preserveAspectRatio="xMidYMax meet"
+      className="h-16 w-full max-w-48 overflow-visible"
       aria-hidden="true"
     >
       {finished && (

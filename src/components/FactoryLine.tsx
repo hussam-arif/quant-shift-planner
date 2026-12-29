@@ -37,7 +37,7 @@ export function FactoryLine({ teams }: { teams: TeamToday[] }) {
 
         return (
           <section key={shop} aria-label={shop}>
-            <div className="flex justify-center">
+            <div className="flex justify-center px-2">
               <CarStage shop={shop} />
             </div>
             <div className="h-1 bg-night-soft" />
@@ -52,7 +52,7 @@ export function FactoryLine({ teams }: { teams: TeamToday[] }) {
                 label={`of ${planned}`}
               />
             </div>
-            <ul className="mt-2 px-2">
+            <ul className="mt-2 px-1">
               {rows.map((row) => (
                 <li key={row.shift}>
                   <Link
@@ -65,7 +65,7 @@ export function FactoryLine({ teams }: { teams: TeamToday[] }) {
                     onMouseLeave={() => setHovered(null)}
                     onFocus={() => setHovered(shop + row.shift)}
                     onBlur={() => setHovered(null)}
-                    className="grid grid-cols-[3rem_1fr_auto] whitespace-nowrap items-baseline gap-x-2 rounded-lg px-3 py-1.5 hover:bg-night-soft"
+                    className="grid grid-cols-[2.75rem_1fr_auto] whitespace-nowrap items-baseline gap-x-1.5 rounded-lg px-2 py-1.5 hover:bg-night-soft"
                   >
                     <span className="text-mist">{row.shift}</span>
                     <span className="font-semibold tabular-nums">
