@@ -10,9 +10,9 @@ import { shops, type Team } from "@/data/factory";
 export type TeamToday = Team & { present: number; level: Level };
 
 const textColors: Record<Level, string> = {
-  short: "text-short-lit",
-  tight: "text-tight-lit",
-  ok: "text-ok-lit",
+  short: "text-short",
+  tight: "text-tight",
+  ok: "text-ok",
 };
 
 // The heart of the dashboard: the car grows from shop to shop,
@@ -76,7 +76,7 @@ export function FactoryLine({ teams }: { teams: TeamToday[] }) {
                       </span>
                     </span>
                     <span
-                      className={`text-sm font-medium ${textColors[row.level]}`}
+                      className={`text-sm font-semibold ${textColors[row.level]}`}
                     >
                       {row.level === "short"
                         ? `${row.minimum - row.present} too few`

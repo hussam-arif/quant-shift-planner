@@ -53,12 +53,12 @@ export function AssemblyHall({ className }: { className?: string }) {
     >
       <defs>
         <radialGradient id="haze" cx="50%" cy="45%" r="62%">
-          <stop offset="0" stopColor="#6b4a86" />
-          <stop offset="0.35" stopColor="#3b2752" />
-          <stop offset="1" stopColor="#140c1d" />
+          <stop offset="0" stopColor="#55466a" />
+          <stop offset="0.35" stopColor="#30273f" />
+          <stop offset="1" stopColor="#110d17" />
         </radialGradient>
         <radialGradient id="ground" cx="50%" cy="100%" r="60%">
-          <stop offset="0" stopColor="#f2622e" stopOpacity="0.5" />
+          <stop offset="0" stopColor="#f2622e" stopOpacity="0.3" />
           <stop offset="1" stopColor="#f2622e" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="spark">
@@ -120,7 +120,7 @@ export function AssemblyHall({ className }: { className?: string }) {
                     key={d}
                     d={d}
                     fill={
-                      ["#5d4376", "#4b3363", "#392550", "#2a1a3c", "#1a1026"][
+                      ["#4f4462", "#403650", "#32293f", "#261f31", "#181320"][
                         index
                       ]
                     }

@@ -11,7 +11,7 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="heat rounded-3xl border border-white/10 backdrop-blur-lg [--heat-base:rgb(28_19_38/0.75)] px-5 py-7 text-white sm:px-8">
+    <header className="heat rounded-3xl border border-white/10 backdrop-blur-lg [--heat-base:rgb(23_18_31/0.88)] px-5 py-7 text-white sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
         <div>
           <h1 className="title max-w-2xl">{title}</h1>

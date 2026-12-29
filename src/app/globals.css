@@ -2,29 +2,31 @@
 
 /* The colors of the app. Change one here and it changes everywhere. */
 @theme {
-  --color-night: #1c1326; /* menu, dark areas, and text on gold: aubergine, almost black */
-  --color-night-soft: #33244a; /* a lighter step of it, for active things */
-  --color-mist: #c9bdd8; /* quiet text on night */
+  --color-night: #17121f; /* menu, dark areas, and text on gold: aubergine, almost black */
+  --color-night-soft: #342b42; /* a lighter step of it, for active things */
+  --color-mist: #ddd7e5; /* quiet text on night */
   --color-ember: #d4a03a; /* gold: our accent */
   --color-glow: #f0d08a; /* a light gold, for text on night */
-  --color-pearl: #2e2140; /* calm areas inside the cards */
-  --color-card: #21162f; /* the cards on every page */
-  --color-line: #43345a; /* thin lines */
-  --color-track: #3a2c4f; /* empty part of a bar */
-  --color-steel: #b8abc9; /* quiet text on cards */
+  --color-pearl: #2b2437; /* calm areas inside the cards */
+  --color-card: #1c1726; /* the cards on every page */
+  --color-line: #4a4159; /* thin lines */
+  --color-track: #3d354b; /* empty part of a bar */
+  --color-steel: #d5cede; /* quiet text on cards */
   --color-coat: #f2622e; /* the paint of the demo car */
 
-  --color-short: #ff7088; /* below the minimum */
-  --color-tight: #ffc857; /* only just enough */
-  --color-ok: #5bd6a5; /* enough people */
-  --color-short-lit: #ff7088; /* the same three on night */
+  --color-short: #ff9dab; /* below the minimum: text and bars */
+  --color-tight: #ffd680; /* only just enough */
+  --color-ok: #86e8c2; /* enough people */
+  --color-short-lit: #ff7088; /* stronger versions for the dials */
   --color-tight-lit: #ffc857;
   --color-ok-lit: #5bd6a5;
 
   --color-sick: #d95a94; /* sick */
   --color-away: #4a94dc; /* on vacation */
   --color-open: #c98a00; /* no check-in yet */
-  --color-work: #8f6fe0; /* working time and base pay */
+  --color-work: #9d82ea; /* working time and base pay */
+
+  --text-sm: 0.9375rem; /* small text, a bit bigger than usual */
 
   --animate-draw: draw 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-run: run 7s linear infinite;
@@ -93,12 +95,12 @@
   background:
     radial-gradient(
       60% 24% at 50% 106%,
-      color-mix(in oklab, var(--color-ember) 34%, transparent),
+      color-mix(in oklab, var(--color-ember) 20%, transparent),
       transparent
     ),
     radial-gradient(
       100% 46% at 50% 112%,
-      color-mix(in oklab, var(--color-coat) 36%, transparent),
+      color-mix(in oklab, var(--color-coat) 22%, transparent),
       transparent
     ),
     var(--heat-base, var(--color-night));
@@ -107,7 +109,7 @@
 /* Shapes we use on many pages. */
 @layer components {
   .panel {
-    @apply rounded-2xl border border-white/10 bg-card/60 p-5 backdrop-blur-lg sm:p-6;
+    @apply rounded-2xl border border-white/10 bg-card/92 p-5 backdrop-blur-lg sm:p-6;
     box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.6);
   }
   .title {
