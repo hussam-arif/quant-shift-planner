@@ -1,0 +1,1 @@
+Dashboard of the Quant Shift Planner with five shops and their shifts
