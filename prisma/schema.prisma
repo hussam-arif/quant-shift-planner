@@ -1,0 +1,24 @@
+// The tables of our database. Prisma turns this file into SQL.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// One row for each shop and shift.
+model Team {
+  id      Int    @id @default(autoincrement())
+  shop    String
+  shift   String
+  planned Int
+  minimum Int
+
+  // YOUR PART: add the unique rule below this line.
+
+  @@unique([shop, shift])
+
+}
